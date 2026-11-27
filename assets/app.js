@@ -1,0 +1,218 @@
+(function () {
+  var S = window.SALON || {};
+  /* معاينة من صفحة التعديل: index.html?preview=1 */
+  if (/[?&]preview=1/.test(location.search)) {
+    try {
+      var pv = sessionStorage.getItem("salonPreview");
+      if (pv) S = JSON.parse(pv);
+    } catch (e) {}
+  }
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function waLink(phone, text) {
+    var p = phone || (S.phones && S.phones[0] && S.phones[0].wa) || "";
+    return "https://wa.me/" + p + "?text=" + encodeURIComponent(text || S.waText || "");
+  }
+  function telLink(phone) { return "tel:+" + phone; }
+
+  /* ---------- header / hero links ---------- */
+  $$("[data-wa]").forEach(function (a) { a.href = waLink(); a.target = "_blank"; a.rel = "noopener"; });
+
+  /* ---------- service strip ---------- */
+  var strip = $("#stripTrack");
+  if (strip && S.services) {
+    var words = [];
+    S.services.forEach(function (s) { words = words.concat(s.items); });
+    var line = words.map(function (w) { return "<span>" + w + "</span>"; }).join("");
+    strip.innerHTML = line + line;
+  }
+
+  /* ---------- services ---------- */
+  var cards = $("#serviceCards");
+  if (cards && S.services) {
+    cards.innerHTML = S.services.map(function (s) {
+      return '<article class="card reveal">' +
+        '<div class="card__ico"><svg aria-hidden="true"><use href="#i-' + s.icon + '"/></svg></div>' +
+        '<h3 class="card__title">' + s.title + "</h3>" +
+        '<p class="card__blurb">' + s.blurb + "</p>" +
+        '<ul class="card__list">' + s.items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>" +
+        (s.from ? '<p class="card__from">' + s.from + "</p>" : "") +
+        "</article>";
+    }).join("");
+  }
+
+  /* ---------- prices ---------- */
+  var tabs = $("#priceTabs"), list = $("#priceList");
+  function renderPrices(cat) {
+    if (!list) return;
+    var rows = (S.prices || []).filter(function (r) { return r.cat === cat; });
+    list.innerHTML = rows.map(function (r, i) {
+      return '<li class="prow" style="animation-delay:' + (i * 45) + 'ms">' +
+        '<span class="prow__name">' + r.name + "</span>" +
+        (r.note ? '<span class="prow__note">' + r.note + "</span>" : "") +
+        (r.ask ? '<span class="prow__price prow__price--ask">على واتساب</span>'
+               : '<span class="prow__price">' + r.price + " <small>ج.م</small></span>") +
+        "</li>";
+    }).join("");
+  }
+  if (tabs && S.services) {
+    tabs.innerHTML = S.services.map(function (s, i) {
+      return '<button class="tab" role="tab" type="button" data-cat="' + s.id + '" aria-selected="' + (i === 0) + '">' + s.title + "</button>";
+    }).join("");
+    tabs.addEventListener("click", function (e) {
+      var b = e.target.closest(".tab"); if (!b) return;
+      $$(".tab", tabs).forEach(function (t) { t.setAttribute("aria-selected", String(t === b)); });
+      renderPrices(b.dataset.cat);
+    });
+    renderPrices(S.services[0].id);
+  }
+
+  /* ---------- gallery ---------- */
+  var gal = $("#gallery");
+  if (gal && S.gallery) {
+    gal.innerHTML = S.gallery.map(function (g, i) {
+      return '<figure class="gtile reveal" data-i="' + i + '" style="transition-delay:' + (i * 60) + 'ms">' +
+        '<img src="' + g.src + '" alt="' + (g.cap || "") + '" loading="lazy"' + (g.pos ? ' style="object-position:' + g.pos + '"' : "") + '>' +
+        '<figcaption>' + (g.cap || "") + "</figcaption></figure>";
+    }).join("");
+  }
+
+  /* ---------- videos ---------- */
+  var reels = $("#reels");
+  if (reels && S.videos) {
+    reels.innerHTML = S.videos.map(function (v) {
+      return '<figure class="reel reveal">' +
+        '<video class="reel__v" muted loop playsinline preload="none" poster="' + v.poster + '" src="' + v.src + '" aria-label="' + (v.cap || "") + '"></video>' +
+        '<span class="reel__play" aria-hidden="true"></span>' +
+        (v.cap ? '<figcaption>' + v.cap + "</figcaption>" : "") + "</figure>";
+    }).join("");
+    reels.addEventListener("click", function (e) {
+      var fig = e.target.closest(".reel"); if (!fig) return;
+      var vid = $(".reel__v", fig);
+      if (vid.paused) { $$(".reel__v").forEach(function (o) { o.pause(); }); vid.play(); fig.classList.add("is-playing"); }
+      else { vid.pause(); fig.classList.remove("is-playing"); }
+    });
+    if ("IntersectionObserver" in window) {
+      var vio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.7) { en.target.play().catch(function () {}); }
+          else { en.target.pause(); }
+        });
+      }, { threshold: [0, 0.7] });
+      $$(".reel__v").forEach(function (v) { vio.observe(v); });
+    }
+  }
+
+  /* ---------- lightbox ---------- */
+  var lb = $("#lightbox");
+  if (lb && gal) {
+    var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
+    gal.addEventListener("click", function (e) {
+      var t = e.target.closest(".gtile"); if (!t) return;
+      var g = S.gallery[+t.dataset.i];
+      lbImg.src = g.src; lbImg.alt = g.cap || ""; lbCap.textContent = g.cap || "";
+      lb.hidden = false;
+    });
+    function closeLb() { lb.hidden = true; lbImg.src = ""; }
+    lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lightbox__close")) closeLb(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+  }
+
+  /* ---------- booking buttons ---------- */
+  var book = $("#bookActions");
+  if (book && S.phones) {
+    var html = '<a class="btn btn--gold" href="' + waLink() + '" target="_blank" rel="noopener">' +
+      '<svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span><b>احجزي على واتساب</b><small>أسرع طريقة، ورد فورًا</small></span></a>';
+    html += S.phones.map(function (p) {
+      return '<a class="btn btn--ghost" href="' + telLink(p.wa) + '">' +
+        '<svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span><b>اتصلي: <span class="num">' + p.label + "</span></b><small>كلمينا على طول</small></span></a>";
+    }).join("");
+    book.innerHTML = html;
+  }
+
+  /* ---------- contact / map ---------- */
+  var addr = S.address || "";
+  if ($("#addressText")) $("#addressText").textContent = addr;
+  if ($("#footerAddr")) $("#footerAddr").textContent = addr;
+  if ($("#mapLink")) $("#mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
+  if ($("#mapFrame")) $("#mapFrame").src = "https://maps.google.com/maps?q=" + encodeURIComponent(addr) + "&z=16&hl=ar&output=embed";
+  var telBtn = $("[data-tel]");
+  if (telBtn && S.phones) {
+    telBtn.href = telLink(S.phones[0].wa);
+    telBtn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg> <span class="num">' + S.phones[0].label + '</span>';
+  }
+  var fp = $("#footerPhones");
+  if (fp && S.phones) {
+    fp.innerHTML = S.phones.map(function (p) {
+      return '<a href="' + telLink(p.wa) + '"><svg class="ico" aria-hidden="true" style="width:15px;height:15px"><use href="#i-phone"/></svg><span class="num">' + p.label + "</span></a>";
+    }).join("");
+  }
+  /* ---------- social links ---------- */
+  var SOCIAL_ICON = {
+    tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82A5.3 5.3 0 0 1 15.4 2h-3.1v13.1a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.5a5.8 5.8 0 0 0-.78-.05 5.7 5.7 0 1 0 5.7 5.7V8.9a8.3 8.3 0 0 0 4.6 1.4V7.2a5.3 5.3 0 0 1-3.4-1.38z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7h-2.5V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.75-1.6 1.5V12h2.7l-.43 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.42.37 1.06.42 2.23.06 1.25.07 1.63.07 4.8s0 3.55-.07 4.8c-.05 1.17-.25 1.8-.42 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.17-1.06.37-2.23.42-1.25.06-1.63.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.42a3.8 3.8 0 0 1-1.38-.9 3.8 3.8 0 0 1-.9-1.38c-.17-.42-.37-1.06-.42-2.23C2.2 15.55 2.2 15.17 2.2 12s0-3.55.07-4.8c.05-1.17.25-1.8.42-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.17 1.06-.37 2.23-.42C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.14 0-3.5 0-4.74.07-1.14.05-1.76.24-2.17.4-.55.21-.94.47-1.35.88-.4.4-.66.8-.87 1.35-.16.41-.35 1.03-.4 2.17C2.4 10.1 2.4 10.46 2.4 12s0 1.9.07 3.13c.05 1.14.24 1.76.4 2.17.21.55.47.94.88 1.35.4.4.8.66 1.35.87.41.16 1.03.35 2.17.4 1.24.07 1.6.07 4.74.07s3.5 0 4.74-.07c1.14-.05 1.76-.24 2.17-.4.55-.21.94-.47 1.35-.88.4-.4.66-.8.87-1.35.16-.41.35-1.03.4-2.17.07-1.24.07-1.6.07-3.13s0-1.9-.07-3.13c-.05-1.14-.24-1.76-.4-2.17a3.6 3.6 0 0 0-.88-1.35 3.6 3.6 0 0 0-1.35-.87c-.41-.16-1.03-.35-2.17-.4C15.5 4 15.14 4 12 4zm0 3.06a4.94 4.94 0 1 1 0 9.88 4.94 4.94 0 0 1 0-9.88zm0 8.14a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.3-8.34a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0z"/></svg>'
+  };
+  var fs = $("#footerSocial");
+  if (fs && S.social) {
+    fs.innerHTML = S.social.filter(function (x) { return x && x.url; }).map(function (x) {
+      var ic = SOCIAL_ICON[x.icon] || SOCIAL_ICON.instagram;
+      return '<a href="' + x.url + '" target="_blank" rel="noopener me" aria-label="' + x.name + '">' + ic + '<span>' + x.name + "</span></a>";
+    }).join("");
+  }
+
+  var he = $("#heroExp");
+  if (he && S.experience) he.textContent = S.experience;
+
+  var hoursLine = S.hours ? (S.hours + (S.closed ? " — " + S.closed : "")) : "";
+  [["#heroHours", "#heroHoursText"], ["#bookHours", "#bookHoursText"], ["#footerHours", "#footerHours"]].forEach(function (pair) {
+    var box = $(pair[0]), target = $(pair[1]);
+    if (!box || !target) return;
+    if (hoursLine) { target.textContent = hoursLine; box.hidden = false; } else { box.hidden = true; }
+  });
+
+  if ($("#year")) $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- reveal on scroll ---------- */
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    $$(".reveal").forEach(function (el) { io.observe(el); });
+  } else {
+    $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  /* ---------- tabbar active state ---------- */
+  var items = $$(".tabbar__item");
+  var sections = items.map(function (a) { return document.getElementById(a.dataset.target); });
+  if ("IntersectionObserver" in window && items.length) {
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var idx = sections.indexOf(e.target);
+        if (idx < 0) return;
+        items.forEach(function (a, i) { a.classList.toggle("is-active", i === idx); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach(function (s) { if (s) so.observe(s); });
+  }
+
+  /* ---------- install as app ---------- */
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    var b = document.getElementById("installBtn");
+    if (b) b.hidden = false;
+  });
+  var ib = document.getElementById("installBtn");
+  if (ib) ib.addEventListener("click", function () {
+    if (!deferred) return; deferred.prompt(); deferred = null; ib.hidden = true;
+  });
+
+  /* ---------- service worker (offline + installable) ---------- */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
