@@ -400,6 +400,8 @@
     var r = $("#who");
     r.innerHTML = u ? 'داخل باسم <b>' + esc(u.email) + "</b>" + (ROLE ? '<span class="badge">' + (ROLE.role === "owner" ? "مالك" : "مشرف") + "</span>" : "") : "";
     showPanel();
+    msg(loginMsg, "", true);
+    $("#loginMsg").textContent = "";
     if (ROLE && ROLE.role === "owner") {
       SB.admins().then(function (rows) {
         $("#adminsList").innerHTML = rows.map(function (a) {
