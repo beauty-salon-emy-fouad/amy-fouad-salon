@@ -1,8 +1,8 @@
-var CACHE = "amy-saloon-v18";
+var CACHE = "amy-saloon-v19";
 var NET_FIRST = /(^|\/)(edit\.html|edit-manifest\.webmanifest|assets\/(sb|edit|live|app)\.js)(\?|$)/;
 var ASSETS = [
   "./", "./index.html", "./assets/style.css", "./assets/fonts.css", "./assets/data.js", "./assets/sb.js", "./assets/live.js", "./assets/app.js",
-  "./images/logo.png", "./images/name-white.png",
+  "./images/logo.png", "./images/logo-mark.png", "./images/emblem-white.png", "./images/name-only.png", "./images/name-white.png",
   "./images/photo-01.jpg", "./images/photo-02.jpg", "./images/photo-03.jpg", "./images/photo-04.jpg",
   "./images/photo-05.jpg", "./images/photo-06.jpg", "./images/photo-08.jpg", "./images/photo-09.jpg",
   "./images/icon-192.png", "./images/icon-512.png", "./manifest.webmanifest"
