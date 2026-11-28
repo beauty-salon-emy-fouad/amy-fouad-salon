@@ -458,6 +458,25 @@
   });
 
 
+  /* ---------------- باسورد المشرفة ---------------- */
+  (function pw() {
+    var f = $("#pwForm");
+    if (!f) return;
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var a = $("#pwNew").value, b = $("#pwNew2").value, m = $("#pwMsg"), btn = $("#pwSave");
+      if (!a || a.length < 8) { msg(m, "الباسورد لازم 8 حروف أو أرقام على الأقل.", false); return; }
+      if (a !== b) { msg(m, "الباسوردين مش زي بعض.", false); return; }
+      btn.disabled = true; btn.textContent = "جاري الحفظ…";
+      SB.setPassword(a).then(function () {
+        msg(m, "تم ✓ من المرة الجاية دخول بالإيميل والباسورد.", true);
+        $("#pwNew").value = ""; $("#pwNew2").value = "";
+      }).catch(function (err) {
+        msg(m, "مش قادر أحفظ الباسورد: " + err.message, false);
+      }).then(function () { btn.disabled = false; btn.textContent = "احفظي الباسورد"; });
+    });
+  })();
+
   /* ---------------- البداية ---------------- */
   (function init() {
     var herr = SB.hashError();

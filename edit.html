@@ -103,6 +103,23 @@
   <div class="wrap">
     <p class="tip" id="saveNote">كل حاجة بتتحفظ على السيرفر على طول. الصور والفيديوهات بتترفع لوحدها.</p>
     <div id="form"></div>
+    <section class="box" id="pwBox">
+      <h2>باسوردك</h2>
+      <p class="tip">لو دخلتي بلينك مرة واحدة، حددي باسورد هنا عشان تقدري تدخلي بعد كده بالإيميل والباسورد في أي وقت.</p>
+      <form id="pwForm" method="post" action="#" autocomplete="on">
+        <div class="grid2">
+          <label class="f"><span>الباسورد الجديد (8 حروف على الأقل)</span>
+            <input type="password" id="pwNew" name="new-password" dir="ltr" autocomplete="new-password">
+          </label>
+          <label class="f"><span>اكتبيه تاني</span>
+            <input type="password" id="pwNew2" name="confirm-password" dir="ltr" autocomplete="new-password">
+          </label>
+        </div>
+        <button class="btn big" id="pwSave" type="submit">احفظي الباسورد</button>
+      </form>
+      <p class="msg" id="pwMsg"></p>
+    </section>
+
     <section class="box" id="installBox">
       <h2>خلّيه على شاشة الموبايل</h2>
       <p class="tip">تقدر تثبّت اللوحة كأبلكيشن على شاشة الموبايل، وتفتحها بضغطة واحدة من غير ما تكتب حاجة.</p>

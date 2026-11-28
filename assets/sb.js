@@ -167,6 +167,13 @@ window.SB = (function () {
         body: JSON.stringify({ data: data, updated_by: u ? u.id : null })
       }).then(read);
     },
+    setPassword: function (pw) {
+      return authed(BASE + "/auth/v1/user", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw })
+      }).then(read);
+    },
     upload: function (blob, name, type) {
       return authed(BASE + "/storage/v1/object/photos/" + name, {
         method: "POST",
