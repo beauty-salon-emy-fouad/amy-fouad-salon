@@ -1,4 +1,7 @@
 (function () {
+  function boot() {
+    if (window.__salonBooted) { return; }
+    window.__salonBooted = true;
   var S = window.SALON || {};
   /* معاينة من صفحة التعديل: index.html?preview=1 */
   if (/[?&]preview=1/.test(location.search)) {
@@ -232,4 +235,7 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
+  }
+  window.salonBoot = boot;
+  if (!window.__salonLive) { boot(); }
 })();

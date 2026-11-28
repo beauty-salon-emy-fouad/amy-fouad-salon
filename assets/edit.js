@@ -1,7 +1,9 @@
 (function () {
-  var S = window.SALON ? JSON.parse(JSON.stringify(window.SALON)) : {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var root = $("#form");
+  var S = null;
+  var ROLE = null;
 
   var ICONS = ["hair", "face", "makeup", "nails", "body", "lashes", "skin"];
   var ICON_LABEL = { hair: "شعر", face: "وش", makeup: "ميكب", nails: "أظافر", body: "جسم", lashes: "رموش", skin: "عناية" };
@@ -10,13 +12,11 @@
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-
   function setPath(obj, path, value) {
     var parts = path.split("."), cur = obj;
-    for (var i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    for (var i = 0; i < parts.length - 1; i++) { cur = cur[parts[i]]; }
     cur[parts[parts.length - 1]] = value;
   }
-
   function field(label, value, path, dir) {
     return '<label class="f"><span>' + label + '</span><input type="text"' + (dir ? ' dir="' + dir + '"' : "") +
       ' data-path="' + path + '" value="' + esc(value) + '"></label>';
@@ -24,7 +24,12 @@
   function area(label, value, path) {
     return '<label class="f"><span>' + label + '</span><textarea rows="2" data-path="' + path + '">' + esc(value) + "</textarea></label>";
   }
+  function msg(el, text, ok) {
+    el.className = "msg " + (ok ? "ok" : "err");
+    el.textContent = text || "";
+  }
 
+  /* ---------------- الرسم ---------------- */
   function render() {
     var h = "";
 
@@ -60,6 +65,7 @@
       field("المواعيد", S.hours, "hours") +
       field("يوم الأجازة", S.closed, "closed") +
       "</div>" +
+      field("سطر الخبرة تحت الاسم", S.experience, "experience") +
       area("رسالة واتساب الجاهزة", S.waText, "waText") +
       "</section>";
 
@@ -95,7 +101,7 @@
     h += '<button class="btn add" type="button" data-add-price>+ سعر جديد</button></section>';
 
     h += '<section class="box"><h2>الصور</h2>' +
-      '<p class="tip">أي صورة تختاريها من هنا بيتقصّت بنفس مقاس الكارت وبيتحط عليها اسم المركز جوه الصورة نفسها، وبتتصغر لوحدها. مش محتاجة أي شغل زيادة.</p>';
+      '<p class="tip">أي صورة تختاريها بتتقصّ بنفس مقاس الكارت، وبيتحط عليها اسم المركز جوه الصورة نفسها، وبترفع لوحدها.</p>';
     (S.gallery || []).forEach(function (g, i) {
       h += '<div class="row photo"><img src="' + esc(g.src) + '" alt="">' +
         '<div class="grid2">' +
@@ -111,12 +117,11 @@
     h += '<label class="btn add file">+ صورة جديدة<input type="file" accept="image/*" id="newPhoto" hidden></label></section>';
 
     h += '<section class="box"><h2>الفيديوهات</h2>' +
-      '<p class="tip">الفيديو مش بيتحفظ جوه الملف (حجمه كبير). بتختار الفيديو من الموبايل، والصفحة بتجيب الغلاف لوحدها، وبتقولك اسم الملف اللي ترفعه في فولدر <b>video</b>.</p>';
+      '<p class="tip">الفيديو بيترفع لوحده على المساحة، والغلاف بيتاخد من أول ثانية. خلي الفيديو أقل من 25 ميجا.</p>';
     (S.videos || []).forEach(function (v, i) {
       h += '<div class="row photo"><img src="' + esc(v.poster || "") + '" alt="">' +
         '<div class="grid2">' +
         field("الوصف تحت الفيديو", v.cap, "videos." + i + ".cap") +
-        field("اسم ملف الفيديو في فولدر video", v.src, "videos." + i + ".src", "ltr") +
         '<label class="btn big" for="vd' + i + '">تغيير الفيديو</label>' +
         '<input type="file" accept="video/*" id="vd' + i + '" data-video="' + i + '" hidden>' +
         '<div class="btns">' +
@@ -129,9 +134,10 @@
       '<p class="tip" id="uploadNote"></p></section>';
 
     root.innerHTML = h;
+    sizeNote();
   }
 
-  /* keep the working copy in sync with typing */
+  /* ---------------- الإدخال ---------------- */
   root.addEventListener("input", function (e) {
     var t = e.target;
     if (!t.dataset || !t.dataset.path) return;
@@ -146,9 +152,14 @@
     var t = e.target;
     if (t.dataset && t.dataset.path) setPath(S, t.dataset.path, t.value);
     if (t.dataset && t.dataset.photo !== undefined && t.files && t.files[0]) {
-      bake(t.files[0], +t.dataset.photo, function (dataUrl) {
-        S.gallery[+t.dataset.photo].src = dataUrl;
-        render(); sizeNote();
+      var idx = +t.dataset.photo;
+      note("جاري تجهيز الصورة ورفعها…");
+      bake(t.files[0], idx, function (dataUrl) {
+        uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-" + idx + ".jpg").then(function (url) {
+          S.gallery[idx].src = url;
+          render();
+          note("الصورة اترفعت. اضغطي «حفظ على الموقع» عشان تظهر للناس.");
+        }).catch(function (err) { note("الصورة اتجهزت بس الرفع فشل: " + err.message, true); });
       });
     }
     if (t.dataset && t.dataset.video !== undefined && t.files && t.files[0]) {
@@ -172,7 +183,7 @@
       render();
     }
     if (t.dataset.delPrice !== undefined) { S.prices.splice(+t.dataset.delPrice, 1); render(); }
-    if (t.dataset.delPhoto !== undefined) { S.gallery.splice(+t.dataset.delPhoto, 1); render(); sizeNote(); }
+    if (t.dataset.delPhoto !== undefined) { S.gallery.splice(+t.dataset.delPhoto, 1); render(); }
     if (t.dataset.upPhoto !== undefined) { move(S.gallery, +t.dataset.upPhoto, -1); render(); }
     if (t.dataset.downPhoto !== undefined) { move(S.gallery, +t.dataset.downPhoto, 1); render(); }
     if (t.dataset.delVideo !== undefined) { S.videos.splice(+t.dataset.delVideo, 1); render(); }
@@ -180,65 +191,36 @@
     if (t.dataset.downVideo !== undefined) { move(S.videos, +t.dataset.downVideo, 1); render(); }
   });
 
-  function move(arr, i, by) {
-    var j = i + by;
-    if (!arr || j < 0 || j >= arr.length) return;
-    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-  }
-
-  /* فيديو جديد أو مبدّل: نسجّل اسم الملف ونطلع الغلاف من أول ثانية */
-  function takeVideo(file, idx) {
-    var name = file.name || "video.mp4";
-    var src = /^https?:/.test(name) ? name : "video/" + name.replace(/^.*[\\\/]/, "");
-    var url = URL.createObjectURL(file);
-    var v = document.createElement("video");
-    v.preload = "metadata"; v.muted = true; v.src = url;
-    var done = function (poster) {
-      URL.revokeObjectURL(url);
-      if (idx === -1) S.videos.push({ src: src, poster: poster || "", cap: "شغلنا" });
-      else { S.videos[idx].src = src; if (poster) S.videos[idx].poster = poster; }
-      render(); sizeNote();
-      var n = $("#uploadNote");
-      if (n) n.innerHTML = "<b>مطلوب:</b> ارفع ملف الفيديو <b>" + esc(name.replace(/^.*[\\\/]/, "")) + "</b> في فولدر <b>video</b> بنفس الاسم بالظبط، وبعدين نزّل data.js وارفعه.";
-    };
-    v.onloadeddata = function () {
-      try {
-        var t = Math.min(1.2, (v.duration || 2) * 0.25);
-        v.currentTime = t;
-      } catch (e) { done(""); }
-    };
-    v.onseeked = function () {
-      try {
-        var w = 480, h = Math.round(w * (v.videoHeight || 850) / (v.videoWidth || 478));
-        var c = document.createElement("canvas"); c.width = w; c.height = h;
-        c.getContext("2d").drawImage(v, 0, 0, w, h);
-        done(c.toDataURL("image/jpeg", 0.8));
-      } catch (e) { done(""); }
-    };
-    v.onerror = function () { done(""); };
-    setTimeout(function () { if (!v.dataset.done) {} }, 8000);
-  }
-
-  /* hook for the automated check of the upload path */
-  window.__salonBake = bake;
-
-  var newPhoto = function () { return $("#newPhoto"); };
   document.addEventListener("change", function (e) {
     if (!e.target || !e.target.files || !e.target.files[0]) return;
     if (e.target.id === "newPhoto") {
+      note("جاري تجهيز الصورة ورفعها…");
       bake(e.target.files[0], S.gallery.length, function (dataUrl) {
-        S.gallery.push({ src: dataUrl, cap: "شغلنا" });
-        render(); sizeNote();
+        uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-new.jpg").then(function (url) {
+          S.gallery.push({ src: url, cap: "شغلنا" });
+          render();
+          note("الصورة اترفعت. اضغطي «حفظ على الموقع».");
+        }).catch(function (err) { note("الرفع فشل: " + err.message, true); });
       });
     }
     if (e.target.id === "newVideo") takeVideo(e.target.files[0], -1);
   });
 
-  /* الصورة بتتقص بنفس نسبة الكارت، والاسم الذهبي بيتحط جوه الصورة نفسها
-     (مش على الشاشة بس) عشان يفضل عليها لو حد نزّل الصورة من الموقع */
+  function move(arr, i, by) {
+    var j = i + by;
+    if (!arr || j < 0 || j >= arr.length) return;
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  function note(text, isErr) {
+    var n = $("#uploadNote");
+    if (n) { n.textContent = text || ""; n.style.color = isErr ? "#9b2c2c" : ""; }
+    var h = $("#hint");
+    if (h && text) { h.textContent = text; h.style.color = isErr ? "#9b2c2c" : ""; }
+  }
+
+  /* ---------------- الصور: قص + الاسم الذهبي ---------------- */
   var MARK_TEXT = "\u0625\u064a\u0645\u064a \u0641\u0624\u0627\u062f", MARK_GOLD = "#eccda8";
   var markFontReady = null;
-
   function withMarkFont(cb) {
     if (!markFontReady) {
       markFontReady = (document.fonts && document.fonts.load)
@@ -247,7 +229,6 @@
     }
     markFontReady.then(cb, cb);
   }
-
   function stamp(ctx, w, h, wide) {
     var fs = Math.max(16, Math.round(w * (wide ? 0.055 : 0.086)));
     ctx.font = "700 " + fs + 'px "Naskh Mark", "Cairo", serif';
@@ -256,12 +237,11 @@
     var m = ctx.measureText(MARK_TEXT);
     var asc = m.actualBoundingBoxAscent || fs * 0.78;
     var desc = m.actualBoundingBoxDescent || fs * 0.22;
-    var margin = Math.max(18, Math.round(h * (wide ? 0.07 : 0.21)));   /* فوق شريط الوصف تحت الصورة */
+    var margin = Math.max(18, Math.round(h * (wide ? 0.07 : 0.21)));
     var baseY = h - margin - desc;
     var cx = wide ? (w - Math.round(w * 0.035)) : w / 2;
     var sw = Math.max(1, Math.round(fs * 0.032));
     var lw = Math.max(1, Math.round(w * 0.0024));
-    /* هالة غامقة ورا الاسم عشان يبان على الصور الفاتحة */
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.9)";
     ctx.shadowBlur = Math.max(4, fs * 0.45);
@@ -271,13 +251,11 @@
     ctx.fillText(MARK_TEXT, cx, baseY);
     ctx.strokeText(MARK_TEXT, cx, baseY);
     ctx.restore();
-    /* الاسم بالذهبي بحرف غامق حواليه */
     ctx.lineWidth = sw * 2;
     ctx.strokeStyle = "rgba(18,11,17,0.92)";
     ctx.fillStyle = MARK_GOLD;
     ctx.fillText(MARK_TEXT, cx, baseY);
     ctx.strokeText(MARK_TEXT, cx, baseY);
-    /* خط رفيع ومعيّن فوق الاسم */
     var ruleW = Math.round(m.width * 1.6), ruleY = baseY - asc - Math.round(fs * 0.62);
     if (ruleY - fs * 0.35 > 0) {
       ctx.save();
@@ -292,11 +270,10 @@
       ctx.restore();
     }
   }
-
   function bake(file, idx, done) {
     var img = new Image(), url = URL.createObjectURL(file);
     var wide = (idx === 0);
-    var ratio = wide ? 1.6 : 0.75;          /* أول صورة كارت عريض، والباقي 3:4 */
+    var ratio = wide ? 1.6 : 0.75;
     var tw = wide ? 1000 : 700;
     var th = Math.round(tw / ratio);
     img.onload = function () {
@@ -314,31 +291,89 @@
         done(c.toDataURL("image/jpeg", 0.82));
       });
     };
-    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.onerror = function () { URL.revokeObjectURL(url); note("الصورة مش مقروءة، جرّبي صورة تانية.", true); };
     img.src = url;
   }
-
-  function dataText() {
-    return "/* بيانات الموقع — عدّل من هنا أو من صفحة edit.html */\nwindow.SALON = " +
-      JSON.stringify(S, null, 2) + ";\n";
+  function uploadDataUrl(dataUrl, name) {
+    return fetch(dataUrl).then(function (r) { return r.blob(); })
+      .then(function (blob) { return SB.upload(blob, name, "image/jpeg"); });
   }
 
+  /* ---------------- الفيديو ---------------- */
+  function takeVideo(file, idx) {
+    if (file.size > 25 * 1024 * 1024) {
+      note("الفيديو كبير (" + Math.round(file.size / 1048576) + " ميجا). خليه أقل من 25 ميجا.", true);
+      return;
+    }
+    note("جاري رفع الفيديو…");
+    var url = URL.createObjectURL(file);
+    var v = document.createElement("video");
+    v.preload = "metadata"; v.muted = true; v.src = url;
+    var posterData = "";
+    var finish = function () {
+      var ext = (/\.(\w+)$/.exec(file.name || "") || [])[1] || "mp4";
+      var name = "video-" + Date.now() + "." + ext.toLowerCase();
+      SB.upload(file, name, file.type || "video/mp4").then(function (pub) {
+        var setSrc = function (poster) {
+          if (idx === -1) S.videos.push({ src: pub, poster: poster || "", cap: "شغلنا" });
+          else { S.videos[idx].src = pub; if (poster) S.videos[idx].poster = poster; }
+          render();
+          note("الفيديو اترفع. اضغطي «حفظ على الموقع».");
+        };
+        if (!posterData) return setSrc("");
+        fetch(posterData).then(function (r) { return r.blob(); })
+          .then(function (b) { return SB.upload(b, "poster-" + Date.now() + ".jpg", "image/jpeg"); })
+          .then(setSrc)
+          .catch(function () { setSrc(""); });
+      }).catch(function (err) { note("رفع الفيديو فشل: " + err.message, true); });
+    };
+    v.onloadeddata = function () { try { v.currentTime = Math.min(1.2, (v.duration || 2) * 0.25); } catch (e) { finish(); } };
+    v.onseeked = function () {
+      try {
+        var w = 480, h = Math.round(w * (v.videoHeight || 850) / (v.videoWidth || 478));
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        c.getContext("2d").drawImage(v, 0, 0, w, h);
+        posterData = c.toDataURL("image/jpeg", 0.8);
+      } catch (e) {}
+      URL.revokeObjectURL(url);
+      finish();
+    };
+    v.onerror = function () { URL.revokeObjectURL(url); finish(); };
+    setTimeout(function () { if (!posterData) { URL.revokeObjectURL(url); } }, 9000);
+  }
+
+  /* ---------------- حفظ / نسخة احتياطية ---------------- */
   function sizeNote() {
-    var kb = Math.round(dataText().length / 1024);
     var el = $("#size");
-    if (!el) return;
-    el.textContent = "حجم ملف البيانات: " + kb + " كيلوبايت" + (kb > 1500 ? " — كبير شوي، قلّلي عدد الصور أو صغّريها" : "");
+    if (!el || !S) return;
+    var kb = Math.round(JSON.stringify(S).length / 1024);
+    el.textContent = "حجم المحتوى: " + kb + " كيلوبايت";
+  }
+  function dataText() {
+    return "/* بيانات الموقع — نسخة احتياطية */\nwindow.SALON = " + JSON.stringify(S, null, 2) + ";\n";
   }
 
   $("#save").addEventListener("click", function () {
+    var b = $("#save"); b.disabled = true; b.textContent = "جاري الحفظ…";
+    SB.saveContent(S).then(function () {
+      msg($("#hint"), "تم الحفظ — التعديلات ظاهرة على الموقع دلوقتي.", true);
+      $("#hint").className = "hint";
+      var el = $("#hint"); el.textContent = "تم الحفظ ✓ التعديلات ظاهرة على الموقع دلوقتي."; el.style.color = "#0d6b4f";
+    }).catch(function (err) {
+      var el = $("#hint"); el.textContent = "الحفظ فشل: " + err.message + (err.status === 401 ? " — سجّلي دخول تاني." : ""); el.style.color = "#9b2c2c";
+    }).then(function () {
+      b.disabled = false; b.textContent = "حفظ على الموقع";
+    });
+  });
+
+  $("#backup").addEventListener("click", function () {
     var blob = new Blob([dataText()], { type: "text/javascript;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "data.js";
+    a.download = "data-backup.js";
     document.body.appendChild(a);
     a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    $("#hint").textContent = "تم تنزيل data.js — حطّه مكان assets/data.js وارفع الموقع تاني.";
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   });
 
   $("#preview").addEventListener("click", function () {
@@ -346,14 +381,96 @@
       sessionStorage.setItem("salonPreview", JSON.stringify(S));
       window.open("index.html?preview=1", "_blank");
     } catch (err) {
-      $("#hint").textContent = "المعاينة محتاجة مساحة في المتصفح، جرّبي تحذفي صورة أو اتنين.";
+      note("المعاينة محتاجة مساحة في المتصفح.", true);
     }
   });
 
-  $("#reset").addEventListener("click", function () {
-    location.reload();
+  $("#logout").addEventListener("click", function () {
+    SB.signOut().then(function () { location.reload(); });
   });
 
-  render();
-  sizeNote();
+  /* ---------------- الدخول ---------------- */
+  var loginMsg = $("#loginMsg");
+  function showPanel() {
+    $("#loginView").classList.add("hidden");
+    $("#panelView").classList.remove("hidden");
+  }
+  function start() {
+    var u = SB.user();
+    var r = $("#who");
+    r.innerHTML = u ? 'داخل باسم <b>' + esc(u.email) + "</b>" + (ROLE ? '<span class="badge">' + (ROLE.role === "owner" ? "مالك" : "مشرف") + "</span>" : "") : "";
+    showPanel();
+    if (ROLE && ROLE.role === "owner") {
+      SB.admins().then(function (rows) {
+        $("#adminsList").innerHTML = rows.map(function (a) {
+          return "<li><span>" + esc(a.email) + "</span><b>" + (a.role === "owner" ? "مالك" : "مشرف") + "</b></li>";
+        }).join("");
+      }).catch(function () {
+        $("#adminsList").innerHTML = "<li>مش قادر أجيب القايمة</li>";
+      });
+    } else {
+      $("#adminsBox").classList.add("hidden");
+    }
+    note("");
+    render();
+  }
+  function loadContent() {
+    return SB.content().then(function (row) {
+      if (row && row.data) return row.data;
+      return window.SALON || {};
+    }).catch(function () { return window.SALON || {}; });
+  }
+  function afterLogin() {
+    return SB.role().then(function (row) {
+      ROLE = row;
+      if (!row) {
+        msg(loginMsg, "الإيميل ده مش مضاف كمشرف على الموقع.", false);
+        return SB.signOut();
+      }
+      return loadContent().then(function (data) { S = data; start(); });
+    });
+  }
+
+  $("#loginBtn").addEventListener("click", function () {
+    var email = $("#email").value.trim(), pw = $("#password").value;
+    if (!email || !pw) { msg(loginMsg, "اكتبي الإيميل والباسورد.", false); return; }
+    msg(loginMsg, "جاري الدخول…", true);
+    SB.signIn(email, pw).then(afterLogin).catch(function (err) {
+      msg(loginMsg, "الدخول فشل: " + err.message, false);
+    });
+  });
+
+  $("#codeBtn").addEventListener("click", function () {
+    var email = $("#email").value.trim();
+    if (!email) { msg(loginMsg, "اكتبي الإيميل الأول.", false); return; }
+    msg(loginMsg, "جاري إرسال الكود…", true);
+    SB.sendCode(email).then(function () {
+      $("#codeBox").classList.remove("hidden");
+      msg(loginMsg, "بعتنالك كود على " + email + " — اكتبيه تحت.", true);
+    }).catch(function (err) {
+      msg(loginMsg, "مش قادر أبعت الكود: " + err.message, false);
+    });
+  });
+
+  $("#verifyBtn").addEventListener("click", function () {
+    var email = $("#email").value.trim(), code = $("#code").value.trim();
+    if (!code) { msg(loginMsg, "اكتبي الكود.", false); return; }
+    msg(loginMsg, "جاري التأكيد…", true);
+    SB.verifyCode(email, code).then(afterLogin).catch(function (err) {
+      msg(loginMsg, "الكود مش صح أو انتهت صلاحيته: " + err.message, false);
+    });
+  });
+
+  /* ---------------- البداية ---------------- */
+  (function init() {
+    if (SB.user() && SB.token()) {
+      afterLogin().catch(function () { showLogin(); });
+    } else {
+      showLogin();
+    }
+    function showLogin() {
+      $("#panelView").classList.add("hidden");
+      $("#loginView").classList.remove("hidden");
+    }
+  })();
 })();
