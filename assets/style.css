@@ -394,7 +394,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 
 /* ---------- one-button install sheet (iOS) ---------- */
 html.sheet-open{overflow:hidden}
-.sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+html.sheet-open .tabbar{opacity:0;visibility:hidden}
+.sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding-bottom:88px}
 .sheet[hidden]{display:none}
 .sheet__backdrop{position:absolute;inset:0;background:rgba(23,16,23,.6)}
 .sheet__card{
@@ -421,8 +422,16 @@ html.sheet-open{overflow:hidden}
 }
 .tile__share{position:relative;display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:12px;background:#0a84ff;color:#fff}
 .tile__share svg{width:24px;height:24px}
-.tile__ping{position:absolute;inset:-7px;border-radius:16px;border:2px solid #0a84ff;animation:ping 2.4s ease-out infinite}
-@keyframes ping{0%{transform:scale(.6);opacity:.9}70%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+.sheet__pointer{
+  position:absolute;left:0;right:0;bottom:0;height:88px;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:linear-gradient(to top,rgba(18,12,18,.97) 0%,rgba(18,12,18,.93) 58%,rgba(18,12,18,0) 100%)
+}
+.sheet__pointer[hidden]{display:none}
+.sheet__pointer-txt{font-size:12.5px;line-height:1.5;font-weight:700;color:#f6e3c6;margin-bottom:4px}
+.sheet__chev{width:11px;height:11px;border-right:2px solid #e6c79f;border-bottom:2px solid #e6c79f;transform:rotate(45deg);opacity:.3;animation:chev 1.7s ease-in-out infinite}
+.sheet__chev + .sheet__chev{animation-delay:.26s}
+@keyframes chev{0%,100%{opacity:.25;transform:rotate(45deg) translate(0,0)}50%{opacity:1;transform:rotate(45deg) translate(2px,2px)}}
 .tile__hint{position:absolute;bottom:6px;left:0;right:0;font-size:9px;color:rgba(255,250,247,.45)}
 .tile__art--pill{align-items:center;padding:0 8px}
 .pill{
@@ -436,4 +445,4 @@ html.sheet-open{overflow:hidden}
 .tile__cap b{color:var(--gold-lt)}
 .sheet__ok{width:100%;justify-content:center}
 @media(min-width:720px){.sheet{align-items:center}.sheet__card{border-radius:24px}}
-@media(prefers-reduced-motion:reduce){.tile__ping,.pill{animation:none}}
+@media(prefers-reduced-motion:reduce){.pill,.sheet__chev{animation:none}.sheet__chev{opacity:.85}}

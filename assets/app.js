@@ -282,6 +282,8 @@
     var inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter|GSA\//.test(ua);
     var inAppRow = document.getElementById("inAppRow");
     if (inApp && inAppRow) { inAppRow.hidden = false; }
+    var pointer = document.getElementById("sheetPointer");
+    if (inApp && pointer) { pointer.hidden = true; }
     iosSheet.addEventListener("click", function (e) {
       if (e.target && e.target.closest && e.target.closest("[data-close]")) { closeIosSheet(); }
     });
