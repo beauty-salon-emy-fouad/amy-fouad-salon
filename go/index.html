@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>بيوتي سنتر إيمي فؤاد</title>
+<link rel="icon" href="../images/icon-192.png">
+<style>
+@font-face{font-family:"Amy";src:local("Tajawal"),local("Cairo")}
+html,body{margin:0;height:100%}
+body{background:#1a1114;color:#f3e6dc;font-family:"Amy",Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+.box{max-width:340px;width:100%}
+h1{font-size:22px;font-weight:700;margin:0 0 8px}
+p{font-size:16px;line-height:1.8;margin:0 0 16px;opacity:.9}
+.btn{display:block;padding:15px;border-radius:999px;background:linear-gradient(180deg,#e9c9a8,#c08e6a);color:#2a1a14;font-weight:700;font-size:17px;text-decoration:none;margin:0 0 12px}
+.btn.ghost{background:none;border:1px solid #c08e6a;color:#e9c9a8}
+.note{font-size:14px;opacity:.75}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>بيوتي سنتر إيمي فؤاد</h1>
+  <div id="android" hidden>
+    <p>جاري تنزيل التطبيق…</p>
+    <a class="btn" id="apk" href="../app/Emy-Fouad-Salon.apk" download>نزّلي التطبيق</a>
+    <a class="btn ghost" href="../">افتحي الموقع</a>
+    <p class="note">لو ظهرت رسالة أمان، اختاري «سماح» وكملي التثبيت.</p>
+  </div>
+  <div id="inapp" hidden>
+    <p>التنزيل مش بيشتغل من داخل التطبيق ده. افتحي اللينك من متصفح كروم.</p>
+    <a class="btn" id="chrome" href="#">افتحي في كروم</a>
+    <a class="btn ghost" href="../">أو افتحي الموقع هنا</a>
+  </div>
+  <div id="other"><p>لحظة…</p><a class="btn ghost" href="../">افتحي الموقع</a></div>
+</div>
+<script>
+(function () {
+  function decide(ua) {
+    ua = ua || "";
+    var android = /Android/i.test(ua);
+    var inapp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|Twitter|MicroMessenger|; wv\)/i.test(ua);
+    if (android && inapp) { return "inapp"; }
+    if (android) { return "android"; }
+    return "other";
+  }
+  if (typeof module !== "undefined") { module.exports = decide; return; }
+  var mode = decide(navigator.userAgent);
+  document.documentElement.setAttribute("data-mode", mode);
+  var site = new URL("../", location.href).href;
+  var apk = new URL("../app/Emy-Fouad-Salon.apk", location.href).href;
+  document.getElementById("other").hidden = mode !== "other";
+  document.getElementById("android").hidden = mode !== "android";
+  document.getElementById("inapp").hidden = mode !== "inapp";
+  if (mode === "android") {
+    setTimeout(function () { location.href = apk; }, 300);
+  } else if (mode === "inapp") {
+    var u = location.href.replace(/^https?:\/\//, "");
+    document.getElementById("chrome").href = "intent://" + u + "#Intent;scheme=https;package=com.android.chrome;end";
+  } else {
+    location.replace(site);
+  }
+})();
+</script>
+</body>
+</html>

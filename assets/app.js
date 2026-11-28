@@ -306,7 +306,7 @@
   }
   if (shareBtns.length) {
     Array.prototype.forEach.call(shareBtns, function (btn) { btn.addEventListener("click", function () {
-      var url = "https://is.gd/amyfouad";
+      var url = "https://is.gd/amyfouadapp";
       var title = "بيوتي سنتر إيمي فؤاد";
       var text = "صالون إيمي فؤاد — احجزي من التطبيق";
       if (navigator.share) {
