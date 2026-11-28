@@ -443,26 +443,22 @@
   $("#codeBtn").addEventListener("click", function () {
     var email = $("#email").value.trim();
     if (!email) { msg(loginMsg, "اكتبي الإيميل الأول.", false); return; }
-    msg(loginMsg, "جاري إرسال الكود…", true);
-    SB.sendCode(email).then(function () {
-      $("#codeBox").classList.remove("hidden");
-      msg(loginMsg, "بعتنالك كود على " + email + " — اكتبيه تحت.", true);
+    msg(loginMsg, "جاري إرسال لينك الدخول…", true);
+    SB.sendLink(email).then(function () {
+      msg(loginMsg, "بعتنالك لينك على " + email + ". افتحي الإيميل واضغطي على اللينك، وهترجعي هنا لوحدك.", true);
     }).catch(function (err) {
-      msg(loginMsg, "مش قادر أبعت الكود: " + err.message, false);
+      msg(loginMsg, "مش قادر أبعت اللينك دلوقتي (" + err.message + "). جرّبي الباسورد، أو استني شوية وجرّبي تاني.", false);
     });
   });
 
-  $("#verifyBtn").addEventListener("click", function () {
-    var email = $("#email").value.trim(), code = $("#code").value.trim();
-    if (!code) { msg(loginMsg, "اكتبي الكود.", false); return; }
-    msg(loginMsg, "جاري التأكيد…", true);
-    SB.verifyCode(email, code).then(afterLogin).catch(function (err) {
-      msg(loginMsg, "الكود مش صح أو انتهت صلاحيته: " + err.message, false);
-    });
-  });
 
   /* ---------------- البداية ---------------- */
   (function init() {
+    if (SB.fromHash()) { /* دخل من لينك الإيميل */ }
+    if (SB.token() && !SB.user()) {
+      SB.fillUser().then(function () { afterLogin().catch(showLogin); });
+      return;
+    }
     if (SB.user() && SB.token()) {
       afterLogin().catch(function () { showLogin(); });
     } else {

@@ -47,12 +47,35 @@ window.SB = (function () {
       return authPost("token?grant_type=password", { email: email, password: password })
         .then(function (d) { setSession(d); return d; });
     },
-    sendCode: function (email) {
+    sendLink: function (email) {
+      var back = location.origin + location.pathname;
       return fetch(BASE + "/auth/v1/otp", {
         method: "POST",
         headers: headers(null, { "Content-Type": "application/json" }),
-        body: JSON.stringify({ email: email, create_user: false })
+        body: JSON.stringify({ email: email, create_user: false, email_redirect_to: back, redirect_to: back })
       }).then(read);
+    },
+    fromHash: function () {
+      if (!location.hash || location.hash.indexOf("access_token") < 0) return false;
+      var q = {}, h = location.hash.replace(/^#/, "");
+      h.split("&").forEach(function (kv) {
+        var i = kv.indexOf("="); if (i < 0) return;
+        q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+      });
+      if (!q.access_token) return false;
+      setSession({ access_token: q.access_token, refresh_token: q.refresh_token, expires_in: +q.expires_in || 3600, user: null });
+      history.replaceState(null, "", location.pathname + location.search);
+      return true;
+    },
+    fillUser: function () {
+      var t = token();
+      if (!t) return Promise.resolve(null);
+      return fetch(BASE + "/auth/v1/user", { headers: headers(t) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (u) {
+          if (u) { var s = session() || {}; s.user = u; setSession(s); }
+          return u;
+        });
     },
     verifyCode: function (email, code) {
       return authPost("verify", { type: "email", email: email, token: code })
