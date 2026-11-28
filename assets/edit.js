@@ -456,19 +456,54 @@
 
   /* ---------------- البداية ---------------- */
   (function init() {
-    if (SB.fromHash()) { /* دخل من لينك الإيميل */ }
-    if (SB.token() && !SB.user()) {
-      SB.fillUser().then(function () { afterLogin().catch(showLogin); });
+    var herr = SB.hashError();
+    if (herr) { msg(loginMsg, herr, false); }
+    SB.fromHash();
+    if (SB.token()) {
+      SB.ensure()
+        .then(function () { return SB.fillUser(); })
+        .then(function (u) {
+          if (!u) { showLogin("الجلسة انتهت. سجّلي دخول تاني."); return; }
+          return afterLogin();
+        })
+        .catch(function () { showLogin("الجلسة انتهت. سجّلي دخول تاني."); });
       return;
     }
-    if (SB.user() && SB.token()) {
-      afterLogin().catch(function () { showLogin(); });
-    } else {
-      showLogin();
-    }
-    function showLogin() {
+    showLogin();
+    function showLogin(text) {
       $("#panelView").classList.add("hidden");
       $("#loginView").classList.remove("hidden");
+      if (text) { msg(loginMsg, text, false); }
+    }
+  })();
+
+  /* ---------------- تثبيت اللوحة على شاشة الموبايل ---------------- */
+  (function install() {
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+    var btn = $("#installBtn"), tip = $("#installTip"), box = $("#installBox");
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+    if (box && standalone) { box.classList.add("hidden"); }
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (tip && ios) { tip.classList.remove("hidden"); }
+    var deferred = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (btn) { btn.classList.remove("hidden"); }
+      if (tip) { tip.classList.add("hidden"); }
+    });
+    window.addEventListener("appinstalled", function () {
+      if (box) { box.classList.add("hidden"); }
+    });
+    if (btn) {
+      btn.addEventListener("click", function () {
+        if (deferred) { deferred.prompt(); deferred = null; btn.classList.add("hidden"); }
+        else if (tip) { tip.classList.remove("hidden"); }
+      });
     }
   })();
 })();

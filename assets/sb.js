@@ -8,7 +8,50 @@ window.SB = (function () {
     try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; }
   }
   function setSession(s) {
-    try { s ? localStorage.setItem(SK, JSON.stringify(s)) : localStorage.removeItem(SK); } catch (e) {}
+    try {
+      if (s) {
+        if (s.expires_in && !s.expires_at) { s.expires_at = Date.now() + (+s.expires_in) * 1000; }
+        localStorage.setItem(SK, JSON.stringify(s));
+      } else {
+        localStorage.removeItem(SK);
+      }
+    } catch (e) {}
+  }
+  function merge(d) {
+    var n = session() || {};
+    for (var k in d) { n[k] = d[k]; }
+    n.expires_at = Date.now() + (+d.expires_in || 3600) * 1000;
+    setSession(n);
+    return n;
+  }
+  var refreshing = null;
+  function ensure() {
+    var s = session();
+    if (!s || !s.access_token) { return Promise.reject(new Error("مفيش جلسة")); }
+    if (!s.expires_at || s.expires_at - 120000 > Date.now()) { return Promise.resolve(s.access_token); }
+    if (refreshing) { return refreshing; }
+    refreshing = authPost("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+      .then(function (d) { var n = merge(d); refreshing = null; return n.access_token; })
+      .catch(function (e) { refreshing = null; setSession(null); throw e; });
+    return refreshing;
+  }
+  function authed(url, opts) {
+    opts = opts || {};
+    return ensure().then(function (t) {
+      var o = { method: opts.method || "GET", headers: headers(t, opts.headers), body: opts.body, cache: opts.cache };
+      return fetch(url, o).then(function (res) {
+        if (res.status !== 401) { return res; }
+        var s = session();
+        if (!s || !s.refresh_token) { return res; }
+        return authPost("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+          .then(function (d) {
+            var n = merge(d);
+            o.headers = headers(n.access_token, opts.headers);
+            return fetch(url, o);
+          })
+          .catch(function () { return res; });
+      });
+    });
   }
   function headers(auth, extra) {
     var h = { apikey: KEY, Authorization: "Bearer " + (auth || KEY) };
@@ -55,22 +98,30 @@ window.SB = (function () {
         body: JSON.stringify({ email: email, create_user: false, email_redirect_to: back, redirect_to: back })
       }).then(read);
     },
-    fromHash: function () {
-      if (!location.hash || location.hash.indexOf("access_token") < 0) return false;
-      var q = {}, h = location.hash.replace(/^#/, "");
-      h.split("&").forEach(function (kv) {
+    ensure: ensure,
+    hashParams: function () {
+      var q = {}, h = (location.hash || "") + "&" + (location.search || "");
+      h.replace(/^[#?]/, "").split("&").forEach(function (kv) {
         var i = kv.indexOf("="); if (i < 0) return;
         q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
       });
+      return q;
+    },
+    fromHash: function () {
+      var q = this.hashParams();
       if (!q.access_token) return false;
       setSession({ access_token: q.access_token, refresh_token: q.refresh_token, expires_in: +q.expires_in || 3600, user: null });
       history.replaceState(null, "", location.pathname + location.search);
       return true;
     },
+    hashError: function () {
+      var q = this.hashParams();
+      if (!q.error) return "";
+      return "اللينك ده مش صالح أو اتستخدم قبل كده. سجّلي دخول بالإيميل والباسورد، أو اطلبي لينك جديد.";
+    },
     fillUser: function () {
-      var t = token();
-      if (!t) return Promise.resolve(null);
-      return fetch(BASE + "/auth/v1/user", { headers: headers(t) })
+      if (!token()) return Promise.resolve(null);
+      return authed(BASE + "/auth/v1/user")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (u) {
           if (u) { var s = session() || {}; s.user = u; setSession(s); }
@@ -94,14 +145,14 @@ window.SB = (function () {
       return fetch(BASE + "/auth/v1/logout", { method: "POST", headers: headers(t) }).catch(function () {});
     },
     role: function () {
-      var t = token(), u = user();
-      if (!t || !u) return Promise.resolve(null);
-      return fetch(BASE + "/rest/v1/admins?select=role,email&user_id=eq." + u.id, { headers: headers(t) })
+      var u = user();
+      if (!token() || !u) return Promise.resolve(null);
+      return authed(BASE + "/rest/v1/admins?select=role,email&user_id=eq." + u.id)
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (rows) { return rows && rows[0] ? rows[0] : null; });
     },
     admins: function () {
-      return fetch(BASE + "/rest/v1/admins?select=email,role&order=role", { headers: headers(token()) }).then(read);
+      return authed(BASE + "/rest/v1/admins?select=email,role&order=role").then(read);
     },
     content: function () {
       return fetch(BASE + "/rest/v1/site_content?id=eq.1&select=data,updated_at", { headers: headers(null), cache: "no-store" })
@@ -110,20 +161,20 @@ window.SB = (function () {
     },
     saveContent: function (data) {
       var u = user();
-      return fetch(BASE + "/rest/v1/site_content?id=eq.1", {
+      return authed(BASE + "/rest/v1/site_content?id=eq.1", {
         method: "PATCH",
-        headers: headers(token(), { "Content-Type": "application/json", Prefer: "return=representation" }),
+        headers: { "Content-Type": "application/json", Prefer: "return=representation" },
         body: JSON.stringify({ data: data, updated_by: u ? u.id : null })
       }).then(read);
     },
     upload: function (blob, name, type) {
-      return fetch(BASE + "/storage/v1/object/photos/" + name, {
+      return authed(BASE + "/storage/v1/object/photos/" + name, {
         method: "POST",
-        headers: headers(token(), {
+        headers: {
           "Content-Type": type || blob.type || "application/octet-stream",
           "x-upsert": "true",
           "cache-control": "31536000"
-        }),
+        },
         body: blob
       }).then(read).then(function () {
         return BASE + "/storage/v1/object/public/photos/" + name;

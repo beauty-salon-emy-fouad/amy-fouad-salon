@@ -1,4 +1,5 @@
-var CACHE = "amy-saloon-v13";
+var CACHE = "amy-saloon-v14";
+var NET_FIRST = /(^|\/)(edit\.html|edit-manifest\.webmanifest|assets\/(sb|edit|live|app)\.js)(\?|$)/;
 var ASSETS = [
   "./", "./index.html", "./assets/style.css", "./assets/fonts.css", "./assets/data.js", "./assets/sb.js", "./assets/live.js", "./assets/app.js",
   "./images/logo.png", "./images/name-white.png",
@@ -17,6 +18,15 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== location.origin) return;
+  var u = new URL(e.request.url);
+  if (NET_FIRST.test(u.pathname)) {
+    e.respondWith(fetch(e.request).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
+      return res;
+    }).catch(function () { return caches.match(e.request); }));
+    return;
+  }
   e.respondWith(caches.match(e.request).then(function (hit) {
     return hit || fetch(e.request).then(function (res) {
       var copy = res.clone();

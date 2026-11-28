@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex">
 <title>لوحة التحكم — بيوتي سنتر إيمي فؤاد</title>
 <link rel="stylesheet" href="assets/fonts.css">
+<link rel="manifest" href="edit-manifest.webmanifest">
+<meta name="theme-color" content="#171017">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لوحة إيمي فؤاد">
+<link rel="apple-touch-icon" href="images/icon-192.png">
 <style>
   :root{--ink:#171017;--gold:#c79a6b;--blush:#faf1ea;--line:#e8dbd2;--muted:#7d6a62}
   *{box-sizing:border-box}
@@ -94,6 +101,13 @@
   <div class="wrap">
     <p class="tip" id="saveNote">كل حاجة بتتحفظ على السيرفر على طول. الصور والفيديوهات بتترفع لوحدها.</p>
     <div id="form"></div>
+    <section class="box" id="installBox">
+      <h2>خلّيه على شاشة الموبايل</h2>
+      <p class="tip">تقدر تثبّت اللوحة كأبلكيشن على شاشة الموبايل، وتفتحها بضغطة واحدة من غير ما تكتب حاجة.</p>
+      <button class="btn big hidden" id="installBtn" type="button">ثبّت اللوحة على الشاشة</button>
+      <p class="tip hidden" id="installTip">على الآيفون: افتح الصفحة في Safari، اضغط زر المشاركة (المربع اللي فيه سهم)، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
+    </section>
+
     <section class="box" id="adminsBox">
       <h2>المشرفين</h2>
       <ul class="admins" id="adminsList"></ul>
