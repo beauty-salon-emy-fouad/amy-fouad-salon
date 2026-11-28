@@ -249,16 +249,16 @@
   }
 
   function stamp(ctx, w, h, wide) {
-    var fs = Math.max(16, Math.round(w * 0.086));
+    var fs = Math.max(16, Math.round(w * (wide ? 0.055 : 0.086)));
     ctx.font = "700 " + fs + 'px "Naskh Mark", "Cairo", serif';
-    ctx.textAlign = "center";
+    ctx.textAlign = wide ? "right" : "center";
     ctx.textBaseline = "alphabetic";
     var m = ctx.measureText(MARK_TEXT);
     var asc = m.actualBoundingBoxAscent || fs * 0.78;
     var desc = m.actualBoundingBoxDescent || fs * 0.22;
-    var margin = Math.max(18, Math.round(h * (wide ? 0.045 : 0.21)));   /* فوق شريط الوصف تحت الصورة */
+    var margin = Math.max(18, Math.round(h * (wide ? 0.07 : 0.21)));   /* فوق شريط الوصف تحت الصورة */
     var baseY = h - margin - desc;
-    var cx = w / 2;
+    var cx = wide ? (w - Math.round(w * 0.035)) : w / 2;
     var sw = Math.max(1, Math.round(fs * 0.032));
     var lw = Math.max(1, Math.round(w * 0.0024));
     /* هالة غامقة ورا الاسم عشان يبان على الصور الفاتحة */
