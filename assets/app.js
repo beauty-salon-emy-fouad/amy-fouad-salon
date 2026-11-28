@@ -293,6 +293,41 @@
     if (/[?&]sheet=1/.test(location.search)) { openIosSheet(); }
   }
 
+  /* ---------- share the app ---------- */
+  var shareBtns = document.querySelectorAll(".js-share");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = 0;
+  function showToast(msg) {
+    if (!toastEl) { return; }
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2800);
+  }
+  if (shareBtns.length) {
+    Array.prototype.forEach.call(shareBtns, function (btn) { btn.addEventListener("click", function () {
+      var url = "https://is.gd/amyfouad";
+      var title = "بيوتي سنتر إيمي فؤاد";
+      var text = "صالون إيمي فؤاد — احجزي من التطبيق";
+      if (navigator.share) {
+        try { navigator.share({ title: title, text: text, url: url }).catch(function () {}); } catch (e) {}
+        return;
+      }
+      if (window.AndroidShare && typeof window.AndroidShare.share === "function") {
+        try { window.AndroidShare.share(title, text, url); return; } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          showToast("اتنسخ اللينك، ابعته لأي حد");
+        }, function () {
+          window.prompt("انسخي اللينك:", url);
+        });
+        return;
+      }
+      window.prompt("انسخي اللينك:", url);
+    }); });
+  }
+
   /* ---------- service worker (offline + installable) ---------- */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

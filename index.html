@@ -49,6 +49,7 @@
   <symbol id="t-gift" viewBox="0 0 24 24"><path d="M4.4 9.4h15.2v10.2H4.4z"/><path d="M3.2 9.4h17.6"/><path d="M12 9.4v10.2"/><path d="M12 9.4C10.7 6.4 9.5 4.8 7.7 4.8a2.3 2.3 0 0 0 0 4.6H12Zm0 0c1.3-3 2.5-4.6 4.3-4.6a2.3 2.3 0 0 1 0 4.6H12Z"/></symbol>
   <symbol id="t-leaf" viewBox="0 0 24 24"><path d="M19.6 4.4C10.8 4.4 5 9 5 15.4c0 2 .8 3.6 2 4.6 6.6 0 12.6-5.8 12.6-15.6Z"/><path d="M5.8 19.6C9 15.2 12.6 11.6 17 8.8"/></symbol>
   <symbol id="t-comb" viewBox="0 0 24 24"><path d="M4.6 7.2h14.8"/><path d="M6.8 7.2v9.4M10.2 7.2v9.4M13.6 7.2v9.4M17 7.2v9.4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.6"/><path d="M8 7.4 12 3.4l4 4"/><path d="M5.4 12.6v6.4a1.6 1.6 0 0 0 1.6 1.6h10a1.6 1.6 0 0 0 1.6-1.6v-6.4"/></symbol>
   <symbol id="i-diamond" viewBox="0 0 12 12"><path d="M6 1 11 6 6 11 1 6Z"/></symbol>
 </svg>
 
@@ -69,6 +70,9 @@
   <a class="btn btn--gold btn--sm topbar__cta" data-wa href="#book">
     <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> احجزي
   </a>
+  <button class="topbar__share js-share" id="shareApp" type="button" aria-label="مشاركة التطبيق">
+    <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>
+  </button>
 </header>
 
 <main>
@@ -210,6 +214,9 @@
     <button id="installBtn" class="btn btn--line" type="button" hidden>
       <svg class="ico" aria-hidden="true"><use href="#i-install"/></svg> ثبّتي الموقع كتطبيق
     </button>
+    <button class="btn btn--line footer__share js-share" type="button">
+      <svg class="ico" aria-hidden="true"><use href="#i-share"/></svg> شيري التطبيق
+    </button>
     <a class="footer__admin" href="edit.html" rel="nofollow">دخول المشرفين</a>
   </div>
   <p class="footer__copy">© <span id="year"></span> بيوتي سنتر إيمي فؤاد — جميع الحقوق محفوظة</p>
@@ -222,6 +229,8 @@
   <a href="#work" class="tabbar__item" data-target="work"><svg aria-hidden="true"><use href="#i-image"/></svg><span>أعمالنا</span></a>
   <a href="#book" class="tabbar__item tabbar__item--wa" data-target="book"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>احجزي</span></a>
 </nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="lightbox" id="lightbox" hidden>
   <button class="lightbox__close" type="button" aria-label="إغلاق">×</button>
