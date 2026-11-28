@@ -111,6 +111,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .hero__tag{margin:0;font-weight:300;font-size:15.5px;letter-spacing:0;color:rgba(255,255,255,.86)}
 .hero__tag span{color:var(--gold);margin-inline:2px}
 .hero__cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:30px 0 0}
+.hero__note{margin:14px 0 0;font-size:12.5px;color:rgba(255,255,255,.55)}
 .hero__addr{display:inline-flex;align-items:center;gap:8px;margin:26px 0 0;font-size:13px;color:rgba(255,255,255,.62)}
 .hero__addr .ico{width:16px;height:16px;color:var(--gold)}
 
