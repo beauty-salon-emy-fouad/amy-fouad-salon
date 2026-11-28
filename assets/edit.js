@@ -433,14 +433,18 @@
     });
   }
 
-  $("#loginBtn").addEventListener("click", function () {
+  function doLogin(ev) {
+    if (ev) { ev.preventDefault(); }
     var email = $("#email").value.trim(), pw = $("#password").value;
     if (!email || !pw) { msg(loginMsg, "اكتبي الإيميل والباسورد.", false); return; }
     msg(loginMsg, "جاري الدخول…", true);
     SB.signIn(email, pw).then(afterLogin).catch(function (err) {
       msg(loginMsg, "الدخول فشل: " + err.message, false);
     });
-  });
+  }
+  var lf = $("#loginForm");
+  if (lf) { lf.addEventListener("submit", doLogin); }
+  else { $("#loginBtn").addEventListener("click", doLogin); }
 
   $("#codeBtn").addEventListener("click", function () {
     var email = $("#email").value.trim();

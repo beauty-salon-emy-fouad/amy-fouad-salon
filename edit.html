@@ -81,13 +81,15 @@
   <h2>دخول المشرفين</h2>
   <p class="sub">بإيميلك المسجل عندنا. أي تعديل بتحفظيه هنا بيظهر على الموقع على طول.</p>
 
+  <form id="loginForm" method="post" action="#" autocomplete="on">
   <label class="f"><span>الإيميل</span>
-    <input type="email" id="email" dir="ltr" autocomplete="username" placeholder="name@example.com">
+    <input type="email" id="email" name="email" dir="ltr" autocomplete="username" inputmode="email" placeholder="name@example.com">
   </label>
   <label class="f"><span>الباسورد</span>
-    <input type="password" id="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+    <input type="password" id="password" name="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
   </label>
-  <button class="btn big" id="loginBtn" type="button">دخول</button>
+  <button class="btn big" id="loginBtn" type="submit">دخول</button>
+  </form>
 
   <div class="or">أو</div>
   <button class="btn big" id="codeBtn" type="button">ابعتلي لينك دخول على الإيميل</button>
