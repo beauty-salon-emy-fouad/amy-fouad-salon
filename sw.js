@@ -1,4 +1,4 @@
-var CACHE = "amy-saloon-v8";
+var CACHE = "amy-saloon-v9";
 var ASSETS = [
   "./", "./index.html", "./assets/style.css", "./assets/fonts.css", "./assets/data.js", "./assets/app.js",
   "./images/logo.png", "./images/name-white.png",

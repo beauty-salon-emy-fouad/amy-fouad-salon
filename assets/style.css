@@ -294,3 +294,81 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 /* ---------- experience line ---------- */
 .hero__exp{margin:14px auto 0;max-width:46ch;font-size:14.5px;line-height:1.9;color:var(--gold-lt);letter-spacing:0}
 .hero__exp:empty{display:none}
+
+
+/* ================= حركة ولمسة فخمة ================= */
+@keyframes heroRise{from{opacity:0;transform:translateY(20px);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes breathe{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.85;transform:scale(1.07)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes sheen{0%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(199,154,107,.5)}70%{box-shadow:0 0 0 16px rgba(199,154,107,0)}100%{box-shadow:0 0 0 0 rgba(199,154,107,0)}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.5deg)}}
+
+/* شريط تقدم القراءة */
+.progress{position:fixed;inset-block-start:0;inset-inline-start:0;height:2px;width:0;z-index:200;
+  background:linear-gradient(90deg,var(--gold-dp),var(--gold-lt));box-shadow:0 0 10px rgba(199,154,107,.7);transition:width .12s linear}
+
+/* الهيدر */
+.topbar{transition:background .35s ease,box-shadow .35s ease,backdrop-filter .35s ease}
+.topbar.is-stuck{background:rgba(20,13,19,.82);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 30px -22px #000}
+
+/* الأزرار: لمعة دهبي تعدي عند الهوفر */
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
+  transform:translateX(-130%) skewX(-18deg)}
+.btn:hover::after{animation:sheen .9s ease}
+
+/* لينكات النافبار: خط دهبي يتمدد */
+.topnav a{position:relative}
+.topnav a::after{content:"";position:absolute;inset-inline:0;bottom:-6px;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform .35s ease}
+.topnav a:hover::after,.topnav a:focus-visible::after{transform:scaleX(1)}
+
+/* عنوان القسم: خط دهبي يتمدد لما يبان */
+.h2{position:relative}
+.h2::after{content:"";position:absolute;inset-inline-start:0;bottom:-12px;width:72px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),transparent);transform:scaleX(0);transform-origin:right;
+  transition:transform .9s cubic-bezier(.22,.61,.36,1)}
+.h2.is-in::after{transform:scaleX(1)}
+
+/* الكروت */
+.card{transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s ease,border-color .35s ease}
+.card svg{transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.card:hover svg{transform:translateY(-2px) rotate(-4deg)}
+
+/* الأسعار: الصف ينوّر وخط دهبي على الجنب */
+.prow{position:relative;transition:background .3s ease}
+.prow::before{content:"";position:absolute;inset-inline-start:-12px;top:50%;translate:0 -50%;width:2px;height:0;
+  border-radius:2px;background:linear-gradient(var(--gold),transparent);transition:height .35s ease}
+.prow:hover{background:rgba(199,154,107,.08)}
+.prow:hover::before{height:62%}
+
+/* الصور */
+.gtile{transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s ease}
+.gtile:hover{box-shadow:0 26px 60px -34px rgba(43,25,35,.85),0 0 0 1px rgba(199,154,107,.55)}
+.reel__play{animation:pulseRing 3.4s ease-out infinite}
+
+@media (prefers-reduced-motion: no-preference){
+  .hero__eyebrow,.hero__title,.hero__rule,.hero__tag,.hero__exp,.hero__cta,.hero__addr{
+    animation:heroRise .95s cubic-bezier(.22,.61,.36,1) both}
+  .hero__eyebrow{animation-delay:.05s}
+  .hero__title{animation-delay:.15s}
+  .hero__rule{animation-delay:.28s}
+  .hero__tag{animation-delay:.36s}
+  .hero__exp{animation-delay:.44s}
+  .hero__cta{animation-delay:.52s}
+  .hero__addr{animation-delay:.62s}
+  .hero__glow{animation:breathe 11s ease-in-out infinite}
+  .hero__rings span:first-child{animation:spinSlow 54s linear infinite}
+  .hero__rings span:last-child{animation:spinSlow 82s linear infinite reverse}
+  .brand__mark svg{animation:crownFloat 6s ease-in-out infinite}
+  .reveal{transition:opacity .8s ease,transform .8s cubic-bezier(.22,.61,.36,1)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .progress{display:none}
+  .btn::after{display:none}
+  .reel__play{animation:none}
+  .h2::after{transform:scaleX(1)}
+}

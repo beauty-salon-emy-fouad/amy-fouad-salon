@@ -174,6 +174,23 @@
 
   if ($("#year")) $("#year").textContent = new Date().getFullYear();
 
+  /* ---------- حركة: شريط تقدم، هيدر لازق، وعناوين بتظهر ---------- */
+  $$(".h2").forEach(function (h) { h.classList.add("reveal"); });
+  var progEl = $(".progress"), barEl = $(".topbar");
+  function onScroll() {
+    var st = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var full = document.documentElement.scrollHeight - window.innerHeight;
+    if (progEl) progEl.style.width = (full > 0 ? Math.min(100, (st / full) * 100) : 0) + "%";
+    if (barEl) barEl.classList.toggle("is-stuck", st > 24);
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { onScroll(); ticking = false; });
+  }, { passive: true });
+  onScroll();
+
   /* ---------- reveal on scroll ---------- */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
