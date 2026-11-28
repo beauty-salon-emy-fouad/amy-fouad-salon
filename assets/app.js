@@ -162,7 +162,17 @@
   if ($("#addressText")) $("#addressText").textContent = addr;
   if ($("#footerAddr")) $("#footerAddr").textContent = addr;
   if ($("#mapLink")) $("#mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(addr);
-  if ($("#mapFrame")) $("#mapFrame").src = "https://maps.google.com/maps?q=" + encodeURIComponent(addr) + "&z=16&hl=ar&output=embed";
+  var mapF = $("#mapFrame");
+  if (mapF) {
+    var mapSrc = "https://maps.google.com/maps?q=" + encodeURIComponent(addr) + "&z=16&hl=ar&output=embed";
+    var loadMap = function () { if (!mapF.src || mapF.src === "about:blank" || mapF.getAttribute("src") !== mapSrc) { mapF.src = mapSrc; } };
+    if ("IntersectionObserver" in window) {
+      var mio = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { loadMap(); mio.disconnect(); }
+      }, { rootMargin: "500px 0px" });
+      mio.observe(mapF);
+    } else { loadMap(); }
+  }
   var telBtn = $("[data-tel]");
   if (telBtn && S.phones) {
     telBtn.href = telLink(S.phones[0].wa);

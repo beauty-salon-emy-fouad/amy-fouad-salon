@@ -382,7 +382,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 /* الصور */
 .gtile{transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s ease}
 .gtile:hover{box-shadow:0 26px 60px -34px rgba(43,25,35,.85),0 0 0 1px rgba(199,154,107,.55)}
-.reel__play{animation:pulseRing 3.4s ease-out infinite}
+.reel__play::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(199,154,107,.65);animation:pulseRing2 3.4s ease-out infinite;pointer-events:none;will-change:transform,opacity}
+@keyframes pulseRing2{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.7);opacity:0}}
 
 @media (prefers-reduced-motion: no-preference){
   .hero__eyebrow,.hero__title,.hero__rule,.hero__tag,.hero__exp,.hero__cta,.hero__addr{
@@ -404,7 +405,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 @media (prefers-reduced-motion: reduce){
   .progress{display:none}
   .btn::after{display:none}
-  .reel__play{animation:none}
+  .reel__play::before{animation:none;opacity:0}
   .h2::after{transform:scaleX(1)}
 }
 
