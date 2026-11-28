@@ -92,11 +92,11 @@
         <svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> احجزي على واتساب
       </a>
       <a class="btn btn--ghost" href="#prices">شوفي الأسعار</a>
-      <a class="btn btn--ghost" href="app/Emy-Fouad-Salon.apk" download>
-        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> حمّل التطبيق
+      <a class="btn btn--ghost" id="getApp" href="app/Emy-Fouad-Salon.apk" download>
+        <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> <span id="getAppLabel">ثبّتي التطبيق</span>
       </a>
     </div>
-    <p class="hero__note">لأندرويد: نزّلي التطبيق وثبّتيه على الموبايل بضغطة.</p>
+    <p class="hero__note" id="heroNote">زرار واحد: على أندرويد بينزّل التطبيق، وعلى الآيفون بيثبّت الموقع كتطبيق.</p>
 
     <p class="hero__addr">
       <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>
@@ -235,5 +235,32 @@
 <script src="assets/sb.js"></script>
 <script src="assets/live.js"></script>
 <script src="assets/app.js"></script>
+
+<div class="sheet" id="iosSheet" hidden>
+  <div class="sheet__backdrop" data-close></div>
+  <div class="sheet__card" role="dialog" aria-modal="true" aria-labelledby="iosTitle">
+    <button class="sheet__x" type="button" data-close aria-label="إغلاق">&#215;</button>
+    <h2 class="sheet__title" id="iosTitle">ثبّتي التطبيق على الآيفون</h2>
+    <p class="sheet__inapp" id="inAppRow" hidden>الأول افتحيها في <b>Safari</b>: من زرار <b>&#8943;</b> تحت، اختاري <b>Open in Safari</b>.</p>
+    <div class="pair">
+      <div class="tile">
+        <div class="tile__art">
+          <span class="tile__share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            <span class="tile__ping"></span>
+          </span>
+        </div>
+        <p class="tile__cap"><b>١.</b> دوسي على <b>المشاركة</b></p>
+      </div>
+      <div class="tile">
+        <div class="tile__art tile__art--pill">
+          <span class="pill"><span class="pill__plus">+</span> إضافة إلى الشاشة الرئيسية</span>
+        </div>
+        <p class="tile__cap"><b>٢.</b> اختاري <b>إضافة إلى الشاشة الرئيسية</b></p>
+      </div>
+    </div>
+    <button class="btn btn--gold sheet__ok" type="button" data-close>تمام</button>
+  </div>
+</div>
 </body>
 </html>

@@ -254,6 +254,43 @@
     if (!deferred) return; deferred.prompt(); deferred = null; ib.hidden = true;
   });
 
+  /* ---------- one button: Android downloads the APK, iPhone adds the site to the home screen ---------- */
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var getApp = document.getElementById("getApp");
+  var iosSheet = document.getElementById("iosSheet");
+  function openIosSheet() {
+    if (!iosSheet) { return; }
+    iosSheet.hidden = false;
+    document.documentElement.classList.add("sheet-open");
+    var first = iosSheet.querySelector(".sheet__x");
+    if (first) { first.focus(); }
+  }
+  function closeIosSheet() {
+    if (!iosSheet) { return; }
+    iosSheet.hidden = true;
+    document.documentElement.classList.remove("sheet-open");
+    if (getApp) { getApp.focus(); }
+  }
+  if (isIOS && getApp) {
+    getApp.removeAttribute("download");
+    getApp.setAttribute("href", "#");
+    getApp.addEventListener("click", function (e) { e.preventDefault(); openIosSheet(); });
+  }
+  if (iosSheet) {
+    var inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter|GSA\//.test(ua);
+    var inAppRow = document.getElementById("inAppRow");
+    if (inApp && inAppRow) { inAppRow.hidden = false; }
+    iosSheet.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-close]")) { closeIosSheet(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !iosSheet.hidden) { closeIosSheet(); }
+    });
+    if (/[?&]sheet=1/.test(location.search)) { openIosSheet(); }
+  }
+
   /* ---------- service worker (offline + installable) ---------- */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
