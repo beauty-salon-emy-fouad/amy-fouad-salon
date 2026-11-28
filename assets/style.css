@@ -117,13 +117,29 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .hero__addr{display:inline-flex;align-items:center;gap:8px;margin:26px 0 0;font-size:13px;color:rgba(255,255,255,.62)}
 .hero__addr .ico{width:16px;height:16px;color:var(--gold)}
 
-/* ---------- strip ---------- */
-.strip{overflow:hidden;background:linear-gradient(90deg,var(--blush-2),var(--blush),var(--blush-2));border-block:1px solid rgba(169,119,78,.14)}
-.strip__track{display:flex;gap:34px;width:max-content;padding:13px 0;animation:slide 46s linear infinite;color:#6b4a3b;font-size:13px;letter-spacing:0}
-.strip__track span{display:inline-flex;align-items:center;gap:34px;white-space:nowrap}
-.strip__track span::after{content:"◆";color:var(--gold);font-size:8px}
-@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.strip__track{animation:none}}
+/* ---------- service ticker (was the plain strip) ---------- */
+.strip{
+  position:relative;overflow:hidden;
+  background:linear-gradient(90deg,var(--blush-2),var(--blush),var(--blush-2));
+  border-block:1px solid rgba(169,119,78,.14);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.strip__track{
+  display:flex;align-items:center;width:max-content;
+  padding:12px 0;direction:rtl;
+  color:#6b4a3b;font-size:14px;font-weight:600;letter-spacing:0;
+  animation:tick 42s linear infinite;will-change:transform;
+}
+.tick{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:0 4px}
+.tick__ico{width:19px;height:19px;flex:none;color:var(--gold-dp)}
+.tick__dot{width:5px;height:5px;flex:none;border-radius:50%;background:var(--gold);opacity:.5;margin:0 16px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.strip:hover .strip__track,.strip:focus-within .strip__track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .strip__track{animation:none}
+  .strip{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+}
 
 /* ---------- sections ---------- */
 .section{padding:72px 0}

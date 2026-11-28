@@ -22,12 +22,35 @@
   /* ---------- header / hero links ---------- */
   $$("[data-wa]").forEach(function (a) { a.href = waLink(); a.target = "_blank"; a.rel = "noopener"; });
 
-  /* ---------- service strip ---------- */
+  /* ---------- service ticker ---------- */
   var strip = $("#stripTrack");
   if (strip && S.services) {
+    var TICK = [
+      [/وش وحواجب/, "i-face"],
+      [/تنظيف/, "i-skin"],
+      [/حواجب|تاتو/, "t-brow"],
+      [/ليس|سشوار/, "t-dryer"],
+      [/ويفي|كيرلي/, "t-wave"],
+      [/صبغ|لون/, "t-brush"],
+      [/بروتين|ترميم|علاج/, "t-sparkle"],
+      [/ميكب|سواريه/, "i-makeup"],
+      [/باكدج|فرح|خطوبة/, "t-gift"],
+      [/نيلز|أظافر|اظافر|باديكير/, "i-nails"],
+      [/سويت|واكس|جسم/, "t-leaf"],
+      [/رموش/, "i-lashes"],
+      [/شعر|قص/, "i-hair"]
+    ];
+    var iconFor = function (w) {
+      for (var i = 0; i < TICK.length; i++) if (TICK[i][0].test(w)) return TICK[i][1];
+      return "t-comb";
+    };
     var words = [];
     S.services.forEach(function (s) { words = words.concat(s.items); });
-    var line = words.map(function (w) { return "<span>" + w + "</span>"; }).join("");
+    var dot = '<span class="tick__dot" aria-hidden="true"></span>';
+    var line = words.map(function (w) {
+      return '<span class="tick"><svg class="tick__ico" aria-hidden="true"><use href="#' + iconFor(w) + '"/></svg>' +
+        '<span class="tick__label">' + w + '</span></span>';
+    }).join(dot) + dot;
     strip.innerHTML = line + line;
   }
 
