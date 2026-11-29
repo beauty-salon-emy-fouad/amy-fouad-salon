@@ -166,7 +166,7 @@ window.SB = (function () {
     track: function (row) {
       try {
         fetch(BASE + "/rest/v1/events", { method: "POST", keepalive: true,
-          headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }).catch(function () {});
+          headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }).catch(function () {});
       } catch (e) {}
     },
     stats: function (days) {
