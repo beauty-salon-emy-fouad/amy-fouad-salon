@@ -134,6 +134,15 @@
       '<p class="tip" id="uploadNote"></p></section>';
 
     root.innerHTML = h;
+    if (!(ROLE && ROLE.role === "owner")) {
+      $$("#form section.box").forEach(function (sec) {
+        var t = (sec.querySelector("h2") || {}).textContent || "";
+        if (t !== "الصور" && t !== "الفيديوهات") { sec.remove(); }
+      });
+      var tp = document.createElement("p"); tp.className = "tip";
+      tp.textContent = "تقدري ترفعي وتغيري الصور والفيديوهات. باقي التعديلات للمالكين بس.";
+      root.insertBefore(tp, root.firstChild);
+    }
     sizeNote();
   }
 
@@ -403,18 +412,63 @@
     msg(loginMsg, "", true);
     $("#loginMsg").textContent = "";
     if (ROLE && ROLE.role === "owner") {
-      SB.admins().then(function (rows) {
-        $("#adminsList").innerHTML = rows.map(function (a) {
-          return "<li><span>" + esc(a.email) + "</span><b>" + (a.role === "owner" ? "مالك" : "مشرف") + "</b></li>";
-        }).join("");
-      }).catch(function () {
-        $("#adminsList").innerHTML = "<li>مش قادر أجيب القايمة</li>";
-      });
+      $("#statsBox").classList.remove("hidden");
+      $("#addModBox").classList.remove("hidden");
+      loadAdmins();
     } else {
       $("#adminsBox").classList.add("hidden");
     }
     note("");
     render();
+  }
+  function loadAdmins() {
+    Promise.all([SB.admins(), SB.pending().catch(function () { return []; })]).then(function (res) {
+      var h = res[0].map(function (a) {
+        return "<li><span>" + esc(a.email) + "</span><b>" + (a.role === "owner" ? "مالك" : "مشرف") + "</b>" +
+          (a.role === "owner" ? "" : ' <button class="btn sm" type="button" data-rm-mod="' + esc(a.email) + '">شيل</button>') + "</li>";
+      }).join("");
+      h += res[1].map(function (a) {
+        return "<li><span>" + esc(a.email) + "</span><b>مدعو (لسه مدخلش)</b> <button class=\"btn sm\" type=\"button\" data-rm-mod=\"" + esc(a.email) + "\">شيل</button></li>";
+      }).join("");
+      $("#adminsList").innerHTML = h;
+    }).catch(function () { $("#adminsList").innerHTML = "<li>مش قادر أجيب القايمة</li>"; });
+  }
+  $("#adminsList").addEventListener("click", function (ev) {
+    var em = ev.target.getAttribute && ev.target.getAttribute("data-rm-mod"); if (!em) return;
+    if (!window.confirm("تشيل " + em + " من المشرفين؟")) return;
+    SB.removeModerator(em).then(loadAdmins).catch(function (err) { msg($("#modMsg"), "معرفتش أشيله: " + err.message, false); });
+  });
+  $("#modAdd").addEventListener("click", function () {
+    var em = $("#modEmail").value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg($("#modMsg"), "اكتب إيميل صحيح.", false); return; }
+    msg($("#modMsg"), "جاري الإضافة…", true);
+    SB.addModerator(em).then(function () { msg($("#modMsg"), "اتضاف " + em + " كمشرف. قوله يدخل اللوحة بلينك الإيميل.", true); $("#modEmail").value = ""; loadAdmins(); })
+      .catch(function (err) { msg($("#modMsg"), "معرفتش أضيفه: " + err.message, false); });
+  });
+  var LBL = { visits: "زيارات الموقع", visitors: "زوار مختلفين (تقريبي)", apk_taps: "ضغطات تنزيل التطبيق", app_devices: "أجهزة فتحت التطبيق",
+    wa_taps: "ضغطات واتساب", call_taps: "ضغطات اتصال", share_taps: "ضغطات المشاركة", map_taps: "ضغطات الخريطة" };
+  var SRC = { direct: "مباشر / QR", whatsapp: "واتساب", facebook: "فيسبوك", instagram: "إنستجرام", google: "جوجل", tiktok: "تيك توك", x: "إكس / تويتر", other: "مواقع تانية" };
+  var DAYN = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+  function renderStats(d) {
+    var t = d.totals || {}, h = '<div class="sg">';
+    Object.keys(LBL).forEach(function (k) { h += '<div class="sc"><b>' + (+t[k] || 0) + "</b><span>" + LBL[k] + " (آخر " + d.days + " يوم)</span></div>"; });
+    h += "</div>";
+    var dl = d.daily || [], mx = Math.max.apply(null, dl.map(function (x) { return x.visits; }).concat([1]));
+    h += "<h3>الزيارات كل يوم (آخر 7 أيام)</h3><div class=\"bars\">" + dl.map(function (x) { return '<i style="height:' + Math.round(x.visits / mx * 100) + '%" title="' + x.visits + '"></i>'; }).join("") + "</div>";
+    h += '<div class="days">' + dl.map(function (x) { return "<span>" + DAYN[new Date(x.day + "T12:00:00").getDay()] + "<br>" + x.visits + "</span>"; }).join("") + "</div>";
+    var tot = (d.sources || []).reduce(function (a, x) { return a + x.n; }, 0) || 1;
+    h += '<h3>جاي منين؟</h3><div class="src">' + ((d.sources || []).map(function (x) { return (SRC[x.ref] || esc(x.ref)) + ": " + Math.round(x.n / tot * 100) + "%"; }).join("<br>") || "لسه مفيش بيانات") + "</div>";
+    $("#statsOut").innerHTML = h;
+  }
+  window.__renderStats = renderStats;
+  var sb2 = $("#statsBtn");
+  if (sb2) {
+    sb2.addEventListener("click", function () {
+      sb2.disabled = true; sb2.textContent = "جاري التحميل…";
+      SB.stats(30).then(renderStats).catch(function (err) {
+        $("#statsOut").innerHTML = '<p class="msg err">مش قادر أجيب الأرقام: ' + esc(err.message) + "</p>";
+      }).then(function () { sb2.disabled = false; sb2.textContent = "تحديث الأرقام"; });
+    });
   }
   function loadContent() {
     return SB.content().then(function (row) {
@@ -424,6 +478,9 @@
   }
   function afterLogin() {
     return SB.role().then(function (row) {
+      if (row) { return row; }
+      return SB.claim().then(function () { return SB.role(); }).catch(function () { return null; });
+    }).then(function (row) {
       ROLE = row;
       if (!row) {
         msg(loginMsg, "الإيميل ده مش مضاف كمشرف على الموقع.", false);

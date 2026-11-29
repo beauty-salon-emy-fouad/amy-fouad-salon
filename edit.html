@@ -66,6 +66,15 @@
   .admins{font-size:13px}
   .admins li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;justify-content:space-between}
   .admins li:last-child{border-bottom:0}
+
+#statsOut .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#statsOut .sc{background:#fff;border:1px solid #eadfd6;border-radius:14px;padding:12px}
+#statsOut .sc b{display:block;font-size:26px;color:#8a5a3b}#statsOut .sc span{font-size:12.5px;color:#6b5b63}
+#statsOut h3{font-size:14px;margin:16px 0 6px}
+#statsOut .bars{display:flex;align-items:flex-end;gap:6px;height:90px;background:#fff;border:1px solid #eadfd6;border-radius:14px;padding:10px}
+#statsOut .bars i{flex:1;background:linear-gradient(#e9c9a8,#c08e6a);border-radius:4px 4px 0 0;min-height:2px}
+#statsOut .days{display:flex;gap:6px;font-size:10.5px;color:#8a7a82;padding:3px 10px}#statsOut .days span{flex:1;text-align:center}
+#statsOut .src{background:#fff;border:1px solid #eadfd6;border-radius:14px;padding:10px 14px;line-height:2;font-size:14px}
 </style>
 </head>
 <body>
@@ -127,10 +136,22 @@
       <p class="tip hidden" id="installTip">على الآيفون: افتح الصفحة في Safari، اضغط زر المشاركة (المربع اللي فيه سهم)، وبعدين «إضافة إلى الشاشة الرئيسية».</p>
     </section>
 
+    <section class="box hidden" id="statsBox">
+      <h2>الإحصائيات</h2>
+      <p class="tip">للمالكين بس. الأرقام تقريبية وبتبدأ من يوم التشغيل.</p>
+      <div class="btns"><button class="btn big" id="statsBtn" type="button">اعرض الإحصائيات</button></div>
+      <div id="statsOut"></div>
+    </section>
+
     <section class="box" id="adminsBox">
       <h2>المشرفين</h2>
       <ul class="admins" id="adminsList"></ul>
-      <p class="tip">دعوة مشرف جديد هتتفعل قريب — دلوقتي الأكونتات بتتضاف من إدارة النظام.</p>
+      <div id="addModBox" class="hidden">
+        <label class="f"><span>إيميل المشرف الجديد</span><input type="email" id="modEmail" dir="ltr" inputmode="email" placeholder="name@example.com"></label>
+        <button class="btn big" id="modAdd" type="button">إضافة مشرف</button>
+        <p class="msg" id="modMsg"></p>
+        <p class="tip">المشرف بيرفع ويغير الصور والفيديوهات بس. بعد ما تضيفه، يفتح اللوحة ويدوس «ابعتلي لينك دخول على الإيميل» وهيدخل كمشرف لوحده.</p>
+      </div>
     </section>
     <p class="hint" id="size"></p>
   </div>

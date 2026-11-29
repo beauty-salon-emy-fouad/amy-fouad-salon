@@ -95,7 +95,7 @@ window.SB = (function () {
       return fetch(BASE + "/auth/v1/otp", {
         method: "POST",
         headers: headers(null, { "Content-Type": "application/json" }),
-        body: JSON.stringify({ email: email, create_user: false, email_redirect_to: back, redirect_to: back })
+        body: JSON.stringify({ email: email, create_user: true, email_redirect_to: back, redirect_to: back })
       }).then(read);
     },
     ensure: ensure,
@@ -150,6 +150,27 @@ window.SB = (function () {
       return authed(BASE + "/rest/v1/admins?select=role,email&user_id=eq." + u.id)
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (rows) { return rows && rows[0] ? rows[0] : null; });
+    },
+    addModerator: function (email) {
+      return authed(BASE + "/rest/v1/rpc/add_moderator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_email: email }) }).then(read);
+    },
+    removeModerator: function (email) {
+      return authed(BASE + "/rest/v1/rpc/remove_moderator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p_email: email }) }).then(read);
+    },
+    pending: function () {
+      return authed(BASE + "/rest/v1/pending_admins?select=email&order=created_at").then(read);
+    },
+    claim: function () {
+      return authed(BASE + "/rest/v1/rpc/claim_admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(read);
+    },
+    track: function (row) {
+      try {
+        fetch(BASE + "/rest/v1/events", { method: "POST", keepalive: true,
+          headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) }).catch(function () {});
+      } catch (e) {}
+    },
+    stats: function (days) {
+      return authed(BASE + "/rest/v1/rpc/stats_summary", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days: days || 30 }) }).then(read);
     },
     admins: function () {
       return authed(BASE + "/rest/v1/admins?select=email,role&order=role").then(read);
