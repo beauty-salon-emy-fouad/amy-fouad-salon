@@ -56,6 +56,7 @@
   .msg:empty{display:none}
   .login{max-width:420px;margin:6vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
   .login h2{margin:0 0 4px;font-size:18px}
+  @media(max-width:460px){.login{margin-left:14px;margin-right:14px}}
   .login p.sub{margin:0 0 16px;font-size:13px;color:var(--muted)}
   .login .f{margin-bottom:12px}
   .login .btn.big{width:100%;margin-top:6px}
@@ -107,6 +108,20 @@
   <p class="msg" id="loginMsg"></p>
 </section>
 
+<!-- ===== أول دخول للمشرف الجديد ===== -->
+<section class="login hidden" id="setupView">
+  <h2>أهلاً بيك في فريق الصالون</h2>
+  <p class="sub">خطوة أخيرة: اكتب اسمك واختار باسورد. من المرة الجاية تدخل بإيميلك والباسورد ده.</p>
+  <form id="setupForm" method="post" action="#" autocomplete="on">
+    <label class="f"><span>اسمك</span><input type="text" id="setName" name="name" autocomplete="name" placeholder="مثلاً: أحمد"></label>
+    <label class="f"><span>الإيميل (ده اسم المستخدم بتاعك للدخول)</span><input type="email" id="setEmail" name="email" dir="ltr" autocomplete="username" readonly></label>
+    <label class="f"><span>الباسورد (8 حروف أو أرقام على الأقل)</span><input type="password" id="setPw" name="new-password" dir="ltr" autocomplete="new-password"></label>
+    <label class="f"><span>اكتب الباسورد تاني</span><input type="password" id="setPw2" name="confirm-password" dir="ltr" autocomplete="new-password"></label>
+    <button class="btn big" id="setBtn" type="submit">حفظ والدخول</button>
+  </form>
+  <p class="msg" id="setMsg"></p>
+</section>
+
 <!-- ===== اللوحة ===== -->
 <div id="panelView" class="hidden">
   <div class="wrap">
@@ -150,7 +165,7 @@
         <label class="f"><span>إيميل المشرف الجديد</span><input type="email" id="modEmail" dir="ltr" inputmode="email" placeholder="name@example.com"></label>
         <button class="btn big" id="modAdd" type="button">إضافة مشرف</button>
         <p class="msg" id="modMsg"></p>
-        <p class="tip">المشرف بيرفع ويغير الصور والفيديوهات بس. بعد ما تضيفه، يفتح اللوحة ويدوس «ابعتلي لينك دخول على الإيميل» وهيدخل كمشرف لوحده.</p>
+        <p class="tip">المشرف بيرفع ويغير الصور والفيديوهات بس. أول ما تضيفه، بيوصله إيميل تأكيد. يدوس على اللينك، يكتب اسمه ويختار باسورد، وبعدها يدخل بإيميله والباسورد.</p>
       </div>
     </section>
     <p class="hint" id="size"></p>

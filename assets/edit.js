@@ -407,7 +407,8 @@
   function start() {
     var u = SB.user();
     var r = $("#who");
-    r.innerHTML = u ? 'داخل باسم <b>' + esc(u.email) + "</b>" + (ROLE ? '<span class="badge">' + (ROLE.role === "owner" ? "مالك" : "مشرف") + "</span>" : "") : "";
+    var dn = u && u.user_metadata && u.user_metadata.display_name;
+    r.innerHTML = u ? 'داخل باسم <b>' + esc(dn || u.email) + "</b>" + (ROLE ? '<span class="badge">' + (ROLE.role === "owner" ? "مالك" : "مشرف") + "</span>" : "") : "";
     showPanel();
     msg(loginMsg, "", true);
     $("#loginMsg").textContent = "";
@@ -442,7 +443,14 @@
     var em = $("#modEmail").value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { msg($("#modMsg"), "اكتب إيميل صحيح.", false); return; }
     msg($("#modMsg"), "جاري الإضافة…", true);
-    SB.addModerator(em).then(function () { msg($("#modMsg"), "اتضاف " + em + " كمشرف. قوله يدخل اللوحة بلينك الإيميل.", true); $("#modEmail").value = ""; loadAdmins(); })
+    SB.addModerator(em).then(function () {
+      $("#modEmail").value = ""; loadAdmins();
+      return SB.sendLink(em).then(function () {
+        msg($("#modMsg"), "اتضاف " + em + " كمشرف وبعتنا له إيميل تأكيد. أول ما يدوس على اللينك يكتب اسمه والباسورد ويدخل.", true);
+      }).catch(function () {
+        msg($("#modMsg"), "اتضاف " + em + " كمشرف، بس الإيميل ما اتبعتش دلوقتي. استنى شوية وجرّب تضيفه تاني.", false);
+      });
+    })
       .catch(function (err) { msg($("#modMsg"), "معرفتش أضيفه: " + err.message, false); });
   });
   var LBL = { visits: "زيارات الموقع", visitors: "زوار مختلفين (تقريبي)", apk_taps: "ضغطات تنزيل التطبيق", app_devices: "أجهزة فتحت التطبيق",
@@ -486,9 +494,35 @@
         msg(loginMsg, "الإيميل ده مش مضاف كمشرف على الموقع.", false);
         return SB.signOut();
       }
+      var u = SB.user(), md = (u && u.user_metadata) || {};
+      if (row.role === "editor" && !md.pw_set) { return showSetup(u); }
       return loadContent().then(function (data) { S = data; start(); });
     });
   }
+  function showSetup(u) {
+    $("#loginView").classList.add("hidden");
+    $("#panelView").classList.add("hidden");
+    $("#setupView").classList.remove("hidden");
+    $("#setEmail").value = (u && u.email) || "";
+  }
+  (function setup() {
+    var f = $("#setupForm"); if (!f) return;
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var n = $("#setName").value.trim(), a = $("#setPw").value, b = $("#setPw2").value, m = $("#setMsg"), btn = $("#setBtn");
+      if (!n) { msg(m, "اكتب اسمك.", false); return; }
+      if (!a || a.length < 8) { msg(m, "الباسورد لازم 8 حروف أو أرقام على الأقل.", false); return; }
+      if (a !== b) { msg(m, "الباسوردين مش زي بعض.", false); return; }
+      btn.disabled = true; btn.textContent = "جاري الحفظ…";
+      SB.setupProfile(n, a).then(function () {
+        $("#setupView").classList.add("hidden");
+        return loadContent().then(function (data) { S = data; start(); });
+      }).catch(function (err) {
+        msg(m, "مش قادر أحفظ: " + err.message, false);
+        btn.disabled = false; btn.textContent = "حفظ والدخول";
+      });
+    });
+  })();
 
   function doLogin(ev) {
     if (ev) { ev.preventDefault(); }
