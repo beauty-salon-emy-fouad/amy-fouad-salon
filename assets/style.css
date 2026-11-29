@@ -463,3 +463,16 @@ html.sheet-open .tabbar{opacity:0;visibility:hidden}
 .sheet__ok{width:100%;justify-content:center}
 @media(min-width:720px){.sheet{align-items:center}.sheet__card{border-radius:24px}}
 @media(prefers-reduced-motion:reduce){.pill,.sheet__chev{animation:none}.sheet__chev{opacity:.85}}
+
+/* ---------- albums: tap a cover to open more photos ---------- */
+.gtile.has-more{cursor:pointer}
+.gcount{position:absolute;top:10px;inset-inline-start:10px;background:rgba(21,15,20,.78);color:#f3e1cc;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;z-index:2}
+.gtile.has-more.is-open{box-shadow:0 0 0 2px #c79a6b}
+.galbum{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:18px;background:rgba(199,154,107,.14)}
+.galbum[hidden]{display:none}
+@media(min-width:760px){.galbum{grid-template-columns:repeat(5,1fr)}}
+.gmini{position:relative;margin:0;overflow:hidden;border-radius:12px;aspect-ratio:3/4;background:var(--blush);cursor:zoom-in}
+.gmini img{width:100%;height:100%;object-fit:cover;display:block}
+.gmini figcaption{position:absolute;inset-inline:0;bottom:0;padding:14px 6px 5px;font-size:10.5px;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.gtile:nth-child(1) .gcount{top:auto;bottom:12px}
+.gtile:nth-child(1) .gcount{inset-inline-start:auto;left:12px;right:auto}

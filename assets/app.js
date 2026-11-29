@@ -96,11 +96,24 @@
 
   /* ---------- gallery ---------- */
   var gal = $("#gallery");
+  var flat = [];
+  function esc2(t) { return String(t == null ? "" : t).replace(/"/g, "&quot;"); }
   if (gal && S.gallery) {
+    var gi = 0;
     gal.innerHTML = S.gallery.map(function (g, i) {
-      return '<figure class="gtile reveal" data-i="' + i + '" style="transition-delay:' + (i * 60) + 'ms">' +
-        '<img src="' + g.src + '" alt="' + (g.cap || "") + '" loading="lazy"' + (g.pos ? ' style="object-position:' + g.pos + '"' : "") + '>' +
+      var more = (g.more || []).filter(function (m) { return m && m.src; });
+      var cover = flat.length; flat.push(g);
+      var html = '<figure class="gtile reveal' + (more.length ? " has-more" : "") + '" data-i="' + cover + '"' + (more.length ? ' data-album="' + i + '" role="button" aria-expanded="false" tabindex="0"' : "") + ' style="transition-delay:' + (i * 60) + 'ms">' +
+        '<img src="' + g.src + '" alt="' + esc2(g.cap) + '" loading="lazy"' + (g.pos ? ' style="object-position:' + g.pos + '"' : "") + '>' +
+        (more.length ? '<span class="gcount">+' + more.length + ' صور</span>' : "") +
         '<figcaption>' + (g.cap || "") + "</figcaption></figure>";
+      if (more.length) {
+        html += '<div class="galbum" id="album' + i + '" hidden>' + more.map(function (m) {
+          var idx = flat.length; flat.push(m);
+          return '<figure class="gmini" data-i="' + idx + '"><img src="' + m.src + '" alt="' + esc2(m.cap) + '" loading="lazy"><figcaption>' + (m.cap || "") + "</figcaption></figure>";
+        }).join("") + "</div>";
+      }
+      return html;
     }).join("");
   }
 
@@ -135,10 +148,25 @@
   if (lb && gal) {
     var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
     gal.addEventListener("click", function (e) {
-      var t = e.target.closest(".gtile"); if (!t) return;
-      var g = S.gallery[+t.dataset.i];
+      var mini = e.target.closest(".gmini");
+      var t = mini || e.target.closest(".gtile"); if (!t) return;
+      if (!mini && t.dataset.album !== undefined) {
+        var box = document.getElementById("album" + t.dataset.album);
+        var open = box.hidden;
+        $$(".galbum").forEach(function (b) { b.hidden = true; });
+        $$(".gtile.has-more").forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.classList.remove("is-open"); });
+        if (open) {
+          box.hidden = false; t.setAttribute("aria-expanded", "true"); t.classList.add("is-open");
+          setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+        }
+        return;
+      }
+      var g = flat[+t.dataset.i];
       lbImg.src = g.src; lbImg.alt = g.cap || ""; lbCap.textContent = g.cap || "";
       lb.hidden = false;
+    });
+    gal.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("has-more")) { e.preventDefault(); e.target.click(); }
     });
     function closeLb() { lb.hidden = true; lbImg.src = ""; }
     lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lightbox__close")) closeLb(); });

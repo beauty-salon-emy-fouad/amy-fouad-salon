@@ -101,7 +101,7 @@
     h += '<button class="btn add" type="button" data-add-price>+ سعر جديد</button></section>';
 
     h += '<section class="box"><h2>الصور</h2>' +
-      '<p class="tip">أي صورة تختاريها بتتقصّ بنفس مقاس الكارت، وبيتحط عليها اسم المركز جوه الصورة نفسها، وبترفع لوحدها.</p>';
+      '<p class="tip">أي صورة تختاريها بتتقصّ بنفس مقاس الكارت، وبيتحط عليها اسم المركز جوه الصورة نفسها، وبترفع لوحدها. كل كارت ليه ألبوم: ضيف تحته صور تانية، والزائر يدوس على الكارت فيفتح له الصور. لو مسحت الغلاف، صور الألبوم بتفضل وأول واحدة بتبقى هي الغلاف.</p>';
     (S.gallery || []).forEach(function (g, i) {
       h += '<div class="row photo"><img src="' + esc(g.src) + '" alt="">' +
         '<div class="grid2">' +
@@ -112,7 +112,17 @@
         '<button class="btn sm" type="button" data-up-photo="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑ لفوق</button>' +
         '<button class="btn sm" type="button" data-down-photo="' + i + '"' + (i === (S.gallery || []).length - 1 ? " disabled" : "") + '>↓ لتحت</button>' +
         '<button class="btn del" type="button" data-del-photo="' + i + '">حذف الصورة</button>' +
-        "</div></div></div>";
+        "</div></div>" +
+        '<div class="album">' +
+        '<h3>صور الألبوم (' + ((g.more || []).length) + ')</h3>' +
+        (g.more || []).map(function (m, j) {
+          return '<div class="mini"><img src="' + esc(m.src) + '" alt="">' +
+            '<input type="text" data-path="gallery.' + i + '.more.' + j + '.cap" value="' + esc(m.cap || "") + '" placeholder="وصف الصورة">' +
+            '<button class="btn sm del" type="button" data-del-more="' + i + ':' + j + '">حذف</button></div>';
+        }).join("") +
+        '<label class="btn add file" for="more' + i + '">+ ضيف صورة للألبوم ده</label>' +
+        '<input type="file" accept="image/*" id="more' + i + '" data-more="' + i + '" hidden>' +
+        "</div></div>";
     });
     h += '<label class="btn add file">+ صورة جديدة<input type="file" accept="image/*" id="newPhoto" hidden></label></section>';
 
@@ -192,7 +202,22 @@
       render();
     }
     if (t.dataset.delPrice !== undefined) { S.prices.splice(+t.dataset.delPrice, 1); render(); }
-    if (t.dataset.delPhoto !== undefined) { S.gallery.splice(+t.dataset.delPhoto, 1); render(); }
+    if (t.dataset.delMore !== undefined) {
+      var dm = t.dataset.delMore.split(":"), gm = S.gallery[+dm[0]];
+      if (gm && gm.more) { gm.more.splice(+dm[1], 1); if (!gm.more.length) { delete gm.more; } }
+      render();
+    }
+    if (t.dataset.delPhoto !== undefined) {
+      var dg = S.gallery[+t.dataset.delPhoto];
+      if (dg && dg.more && dg.more.length) {
+        // الغلاف بيتمسح بس: أول صورة من الألبوم بتبقى هي الغلاف الجديد وباقي الصور تفضل
+        var nx = dg.more[0], rest = dg.more.slice(1);
+        var nc = { src: nx.src, cap: nx.cap || dg.cap || "" };
+        if (rest.length) { nc.more = rest; }
+        S.gallery[+t.dataset.delPhoto] = nc;
+      } else { S.gallery.splice(+t.dataset.delPhoto, 1); }
+      render();
+    }
     if (t.dataset.upPhoto !== undefined) { move(S.gallery, +t.dataset.upPhoto, -1); render(); }
     if (t.dataset.downPhoto !== undefined) { move(S.gallery, +t.dataset.downPhoto, 1); render(); }
     if (t.dataset.delVideo !== undefined) { S.videos.splice(+t.dataset.delVideo, 1); render(); }
@@ -202,6 +227,19 @@
 
   document.addEventListener("change", function (e) {
     if (!e.target || !e.target.files || !e.target.files[0]) return;
+    if (e.target.dataset && e.target.dataset.more !== undefined) {
+      var gi = +e.target.dataset.more;
+      note("جاري تجهيز الصورة ورفعها…");
+      bake(e.target.files[0], 1, function (dataUrl) {
+        uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-album" + gi + ".jpg").then(function (url) {
+          var g = S.gallery[gi]; g.more = g.more || [];
+          g.more.push({ src: url, cap: g.cap || "" });
+          render();
+          note("الصورة اتضافت للألبوم. اضغط «حفظ على الموقع» عشان تظهر للناس.");
+        }).catch(function (err) { note("الرفع فشل: " + err.message, true); });
+      });
+      return;
+    }
     if (e.target.id === "newPhoto") {
       note("جاري تجهيز الصورة ورفعها…");
       bake(e.target.files[0], S.gallery.length, function (dataUrl) {
