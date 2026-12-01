@@ -84,7 +84,8 @@
     });
     h += '<button class="btn add" type="button" data-add-service>+ قسم جديد</button></section>';
 
-    h += '<section class="box"><h2>الأسعار</h2>';
+    h += '<section class="box"><h2>الأسعار</h2>' +
+      '<p class="tip">الخصم: اكتب الرقم بس (مثال 50) واختار نوعه. بيظهر في الموقع السعر القديم مشطوب وجنبه الجديد، مع علامة خصم، وبيتحط لوحده في قسم «الخصومات» تحت. سيبي الخصم فاضي لو مفيش.</p>';
     (S.prices || []).forEach(function (r, i) {
       h += '<div class="row"><div class="grid3">' +
         field("الخدمة", r.name, "prices." + i + ".name") +
@@ -93,6 +94,11 @@
         (S.services || []).map(function (s) {
           return '<option value="' + esc(s.id) + '"' + (s.id === r.cat ? " selected" : "") + ">" + esc(s.title) + "</option>";
         }).join("") +
+        "</select></label>" +
+        field("الخصم (رقم بس، مثال: 50)", r.offer || "", "prices." + i + ".offer", "ltr") +
+        '<label class="f"><span>نوع الخصم</span><select data-path="prices.' + i + '.offerType">' +
+        '<option value="egp"' + (r.offerType !== "pct" ? " selected" : "") + '>جنيه</option>' +
+        '<option value="pct"' + (r.offerType === "pct" ? " selected" : "") + '>نسبة ٪</option>' +
         "</select></label>" +
         field("ملاحظة صغيرة (اختياري)", r.note || "", "prices." + i + ".note") +
         '<button class="btn del" type="button" data-del-price="' + i + '">حذف</button>' +
@@ -198,7 +204,7 @@
     }
     if (t.dataset.delService !== undefined) { S.services.splice(+t.dataset.delService, 1); render(); }
     if (t.dataset.addPrice !== undefined) {
-      S.prices.push({ cat: (S.services[0] || {}).id || "hair", name: "", price: "", note: "" });
+      S.prices.push({ cat: (S.services[0] || {}).id || "hair", name: "", price: "", offer: "", offerType: "egp", note: "" });
       render();
     }
     if (t.dataset.delPrice !== undefined) { S.prices.splice(+t.dataset.delPrice, 1); render(); }

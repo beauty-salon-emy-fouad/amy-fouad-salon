@@ -69,18 +69,63 @@
   }
 
   /* ---------- prices ---------- */
+  /* الخصم: offer الرقم، offerType «egp» جنيه أو «pct» نسبة */
+  function offerInfo(r) {
+    if (!r || r.ask) return null;
+    var val = parseFloat(String(r.offer == null ? "" : r.offer).replace(/[,،]/g, "."));
+    if (!(val > 0)) return null;
+    var m = /^\s*(من\s+)?\s*([\d.]+)\s*$/.exec(String(r.price || ""));
+    if (!m) return null;
+    var num = parseFloat(m[2]);
+    if (!(num > 0)) return null;
+    var isPct = r.offerType === "pct";
+    if (isPct && val >= 100) return null;
+    var newNum = Math.round(isPct ? num * (1 - val / 100) : num - val);
+    if (!(newNum > 0)) return null;
+    var prefix = m[1] || "";
+    return {
+      oldTxt: prefix + num,
+      newTxt: prefix + newNum,
+      badge: isPct ? ("خصم " + val + "٪") : ("خصم " + val + " ج.م")
+    };
+  }
   var tabs = $("#priceTabs"), list = $("#priceList");
   function renderPrices(cat) {
     if (!list) return;
     var rows = (S.prices || []).filter(function (r) { return r.cat === cat; });
     list.innerHTML = rows.map(function (r, i) {
+      var off = offerInfo(r);
       return '<li class="prow" style="animation-delay:' + (i * 45) + 'ms">' +
-        '<span class="prow__name">' + r.name + "</span>" +
+        '<span class="prow__name">' + r.name +
+          (off ? ' <span class="otag"><svg aria-hidden="true"><use href="#i-tag"/></svg>' + off.badge + "</span>" : "") +
+        "</span>" +
         (r.note ? '<span class="prow__note">' + r.note + "</span>" : "") +
         (r.ask ? '<span class="prow__price prow__price--ask">على واتساب</span>'
-               : '<span class="prow__price">' + r.price + " <small>ج.م</small></span>") +
+               : off ? '<span class="prow__price prow__price--offer"><s class="prow__old">' + off.oldTxt + "</s> " + off.newTxt + " <small>ج.م</small></span>"
+                     : '<span class="prow__price">' + r.price + " <small>ج.م</small></span>") +
         "</li>";
     }).join("");
+  }
+
+  /* ---------- offers (كل الخصومات مجمعة) ---------- */
+  var offSec = $("#offers"), offList = $("#offerList");
+  if (offSec && offList && S.prices) {
+    var svcTitle = {};
+    (S.services || []).forEach(function (s) { svcTitle[s.id] = s.title; });
+    var orows = S.prices.map(function (r) { return { r: r, off: offerInfo(r) }; }).filter(function (x) { return x.off; });
+    if (orows.length) {
+      offList.innerHTML = orows.map(function (x, i) {
+        var r = x.r, off = x.off;
+        return '<li class="offer reveal" style="transition-delay:' + (i * 70) + 'ms">' +
+          '<span class="offer__tag"><svg aria-hidden="true"><use href="#i-tag"/></svg>' + off.badge + "</span>" +
+          '<h3 class="offer__name">' + r.name + "</h3>" +
+          (svcTitle[r.cat] ? '<p class="offer__cat">قسم ' + svcTitle[r.cat] + "</p>" : "") +
+          '<p class="offer__price"><s>' + off.oldTxt + " ج.م</s> <b>" + off.newTxt + " <small>ج.م</small></b></p>" +
+          '<a class="btn btn--gold btn--sm offer__book" href="' + waLink(undefined, "السلام عليكم، عايزة أحجز عرض " + r.name + " (" + off.badge + ") في بيوتي سنتر إيمي فؤاد") + '" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> احجزي العرض</a>' +
+          "</li>";
+      }).join("");
+      offSec.hidden = false;
+    }
   }
   if (tabs && S.services) {
     tabs.innerHTML = S.services.map(function (s, i) {

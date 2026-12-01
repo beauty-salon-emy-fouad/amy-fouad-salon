@@ -220,6 +220,37 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .pricenote{margin:22px 0 0;font-size:12.5px;color:var(--muted)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+/* ---------- discounts ---------- */
+.prow__old{font-family:var(--f-body);font-weight:400;font-size:13.5px;color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;margin-inline-end:6px}
+.prow__price--offer{color:var(--rose)}
+.otag{
+  display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:2px 10px 3px;
+  border-radius:999px;font-size:11.5px;font-weight:700;color:#2a1a12;white-space:nowrap;
+  background:linear-gradient(135deg,var(--gold-lt),var(--gold));box-shadow:0 4px 12px -6px rgba(199,154,107,.9);
+}
+.otag svg{width:11px;height:11px;stroke-width:2}
+.offers{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:600px){.offers{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.offers{grid-template-columns:repeat(3,1fr)}}
+.offer{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  padding:22px 20px 20px;border-radius:var(--r);background:#fff;
+  border:1px solid rgba(199,154,107,.5);box-shadow:0 14px 40px -30px rgba(43,25,35,.6);
+}
+.offer__tag{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 14px 5px;border-radius:999px;
+  font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--rose),#96503f);
+  box-shadow:0 8px 18px -10px rgba(185,112,95,.9);
+}
+.offer__tag svg{width:13px;height:13px;stroke-width:2}
+.offer__name{margin:14px 0 2px;font-family:var(--f-head);font-weight:600;font-size:19px}
+.offer__cat{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.offer__price{margin:0 0 16px;font-size:15px}
+.offer__price s{color:var(--muted);font-size:14px;text-decoration-thickness:1.5px;margin-inline-end:8px}
+.offer__price b{font-family:var(--f-head);font-weight:700;font-size:22px;color:var(--rose)}
+.offer__price b small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--muted);margin-inline-start:4px}
+.offer__book{margin-top:auto}
+
 /* ---------- gallery ---------- */
 .gallery{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.gallery{grid-template-columns:repeat(4,1fr)}}
