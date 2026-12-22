@@ -211,7 +211,7 @@
         html.push('<figure class="gtile gtile--soon reveal" aria-label="' + esc2(t.cap) + ' - الشغل جاي قريب"' + delay + '>' +
           '<span class="soon__ico" aria-hidden="true"><svg><use href="#i-lashes"/></svg></span>' +
           '<span class="soon__txt">الشغل جاي قريب</span>' +
-          '<figcaption>' + (t.cap || "") + "</figcaption></figure>");
+          '<figcaption><span class="gtile__mark">' + PHOTO_MARK + '</span><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
         n++;
         return;
       }
@@ -220,7 +220,7 @@
         '<img src="' + t.src + '" alt="' + esc2(t.cap) + '" loading="lazy"' + (t.pos ? ' style="object-position:' + t.pos + '"' : "") + '>' +
         (t.vcover ? '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' : "") +
         (inner.length ? '<span class="gcount">+' + inner.length + '</span>' : "") +
-        '<figcaption>' + (t.cap || "") + "</figcaption></figure>");
+        '<figcaption><span class="gtile__mark">' + PHOTO_MARK + '</span><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
       if (inner.length) {
         html.push('<div class="galbum" id="album' + n + '" hidden>' + inner.map(function (x) {
           if (x.kind === "video") {
@@ -239,7 +239,7 @@
       html.push('<figure class="gtile gtile--video reveal" data-vsrc="' + esc2(v.src) + '" data-vposter="' + esc2(v.poster || "") + '" data-vcap="' + esc2(v.cap || "") + '" role="button" tabindex="0" aria-label="فيديو: ' + esc2(v.cap) + '">' +
         '<img src="' + (v.poster || "") + '" alt="' + esc2(v.cap) + '" loading="lazy">' +
         '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' +
-        '<figcaption>' + (v.cap || "") + "</figcaption></figure>");
+        '<figcaption><span class="gtile__mark">' + PHOTO_MARK + '</span><span class="gtile__name">' + (v.cap || "") + "</span></figcaption></figure>");
     });
     gal.innerHTML = html.join("");
     gal._flat = flat;
