@@ -100,11 +100,6 @@
         <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> <span id="getAppLabel">ثبّتي التطبيق</span>
       </a>
     </div>
-    <div class="hero__offer" id="heroOffer" hidden>
-      <p class="hero__offerTitle" id="heroOfferTitle"></p>
-      <ul class="hero__offerList" id="heroOfferList"></ul>
-    </div>
-
     <p class="hero__note" id="heroNote">زرار واحد: على أندرويد بينزّل التطبيق، وعلى الآيفون بيثبّت الموقع كتطبيق.</p>
 
     <p class="hero__addr">
@@ -137,6 +132,10 @@
     <p class="eyebrow">الأسعار</p>
     <h2 class="h2" id="prices-title">أسعار واضحة من الأول</h2>
     <p class="lede">اختاري القسم وشوفي السعر. السعر النهائي بيتحدد حسب طول الشعر أو نوع الشغل، فالأفضل تسألي قبل الميعاد.</p>
+    <div class="offerbox" id="heroOffer" hidden>
+      <p class="offerbox__title" id="heroOfferTitle"></p>
+      <ul class="offerbox__list" id="heroOfferList"></ul>
+    </div>
     <div class="tabs" id="priceTabs" role="tablist" aria-label="أقسام الأسعار"></div>
     <ul class="pricelist" id="priceList"></ul>
     <p class="pricenote">الأسعار المعروضة للاسترشاد، وبنتفق على السعر النهائي قبل ما نبدأ.</p>
@@ -252,11 +251,19 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <div class="lightbox" id="lightbox" hidden>
-  <button class="lightbox__close" type="button" aria-label="إغلاق">×</button>
+  <button class="lightbox__close" type="button" aria-label="إغلاق" data-photo-close>×</button>
   <div class="lightbox__fig">
     <img alt="">
   </div>
   <p class="lightbox__cap"></p>
+</div>
+
+<div class="albumsheet" id="albumsheet" role="dialog" aria-modal="true" aria-labelledby="albumTitle" hidden>
+  <div class="albumsheet__bar">
+    <p class="albumsheet__title" id="albumTitle"></p>
+    <button class="lightbox__close" type="button" aria-label="إغلاق" data-album-close>×</button>
+  </div>
+  <div class="albumsheet__grid" id="albumGrid"></div>
 </div>
 
 <div class="vbox" id="vbox" hidden>

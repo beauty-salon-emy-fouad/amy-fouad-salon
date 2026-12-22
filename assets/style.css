@@ -132,24 +132,29 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .hero__note{margin:14px 0 0;font-size:12.5px;color:rgba(255,255,255,.55)}
 
 /* ---------- العرض (أول حاجة في الصفحة) ---------- */
-.hero__offer{
-  margin:16px auto 2px;max-width:430px;padding:13px 16px 12px;border-radius:18px;text-align:start;
-  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
-  border:1px solid rgba(238,211,179,.42);
-  box-shadow:0 22px 48px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10);
+#prices{scroll-margin-top:calc(var(--nav-h) + 8px)}
+.offerbox{
+  margin:18px 0 8px;padding:14px 16px 8px;border-radius:18px;text-align:start;
+  background:linear-gradient(160deg,#fff,rgba(255,255,255,.74));
+  border:1px solid rgba(169,119,78,.26);
+  box-shadow:0 20px 42px -34px rgba(90,60,40,.6),inset 0 1px 0 #fff;
 }
-.hero__offerTitle{
-  display:inline-flex;align-items:center;margin:0 0 9px;padding:2px 13px 3px;border-radius:999px;
+.offerbox__title{
+  display:inline-flex;align-items:center;margin:0 0 10px;padding:2px 13px 3px;border-radius:999px;
   font-family:var(--f-body);font-size:12.5px;font-weight:700;letter-spacing:0;color:#2a1a12;
   background:linear-gradient(135deg,var(--gold-lt),var(--gold));
   box-shadow:0 8px 18px -12px rgba(199,154,107,.9);
 }
-.hero__offerTitle:empty{display:none}
-.hero__offerList{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.hero__offerRow{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
-.hero__offerName{font-size:14px;line-height:1.5;color:rgba(255,255,255,.94)}
-.hero__offerPrice{font-family:var(--f-head);font-weight:700;font-size:16px;color:var(--gold-lt);white-space:nowrap}
-@media(min-width:900px){.hero__offer{margin-top:24px}}
+.offerbox__title:empty{display:none}
+.offerbox__list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.offerbox__row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:8px 0;border-bottom:1px solid rgba(169,119,78,.13);
+}
+.offerbox__row:last-child{border-bottom:0}
+.offerbox__name{font-size:14.5px;line-height:1.5;color:#2a1a12}
+.offerbox__price{font-family:var(--f-head);font-weight:700;font-size:16px;color:#a9774e;white-space:nowrap}
+@media(min-width:900px){.offerbox{max-width:560px}}
 .hero__addr{display:inline-flex;align-items:center;gap:8px;margin:26px 0 0;font-size:13px;color:rgba(255,255,255,.62)}
 .hero__addr .ico{width:16px;height:16px;color:var(--gold)}
 
@@ -556,9 +561,14 @@ html.sheet-open .tabbar{opacity:0;visibility:hidden}
 .gtile.has-more{cursor:pointer}
 .gcount{position:absolute;top:10px;inset-inline-start:10px;background:rgba(21,15,20,.78);color:#f3e1cc;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;z-index:2}
 .gtile.has-more.is-open{box-shadow:0 0 0 2px #c79a6b}
-.galbum{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:18px;background:rgba(199,154,107,.14)}
-.galbum[hidden]{display:none}
-@media(min-width:760px){.galbum{grid-template-columns:repeat(5,1fr)}}
+/* ألبوم الخانة: شيت واحد فوق الصفحة، عنوانه اسم الخانة */
+.albumsheet{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:rgba(15,10,14,.96);backdrop-filter:blur(6px);padding:14px 14px 18px;overscroll-behavior:contain}
+.albumsheet[hidden]{display:none}
+.albumsheet__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px}
+.albumsheet__title{margin:0;font-family:var(--f-head);font-size:17px;font-weight:700;color:#fff;letter-spacing:0}
+.albumsheet__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+@media(min-width:760px){.albumsheet__grid{grid-template-columns:repeat(4,1fr)}}
+.albumsheet .lightbox__close{position:static;flex:0 0 auto}
 .gmini{position:relative;margin:0;overflow:hidden;border-radius:12px;aspect-ratio:3/4;background:var(--blush);cursor:zoom-in}
 .gmini img{width:100%;height:100%;object-fit:cover;display:block}
 .gmini figcaption{position:absolute;inset-inline:0;bottom:0;height:42px;padding:0;background:linear-gradient(transparent,rgba(0,0,0,.55))}

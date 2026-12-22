@@ -26,7 +26,7 @@
     return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  /* ---------- العرض: أول حاجة العميلة بتشوفها ---------- */
+  /* ---------- العرض: جوه قسم الأسعار ---------- */
   var heroOffer = $("#heroOffer"), heroOfferList = $("#heroOfferList"), heroOfferTitle = $("#heroOfferTitle");
   if (heroOffer && heroOfferList) {
     var offerRows = (S.offers || []).filter(function (o) { return o && (o.name || o.price); });
@@ -35,8 +35,8 @@
       heroOfferList.innerHTML = offerRows.map(function (o) {
         var p = String(o.price == null ? "" : o.price).trim();
         if (p && !/ج/.test(p)) p += " ج.م";
-        return '<li class="hero__offerRow"><span class="hero__offerName">' + escH(o.name || "") + "</span>" +
-          (p ? '<span class="hero__offerPrice">' + escH(p) + "</span>" : "") + "</li>";
+        return '<li class="offerbox__row"><span class="offerbox__name">' + escH(o.name || "") + "</span>" +
+          (p ? '<span class="offerbox__price">' + escH(p) + "</span>" : "") + "</li>";
       }).join("");
       heroOffer.hidden = false;
     }
@@ -172,29 +172,97 @@
   /* جوه الخانة: مفيش اسم خدمة على الصور، بس ماركة المركز */
   var PHOTO_MARK = esc2(S.shortName || "إيمي فؤاد");
 
-  /* تشغيل الفيديو جوه التطبيق نفسه */
+  /* ---------- الطبقات (فيديو / صورة / ألبوم): طبقة واحدة فوق بعض، وسهم الرجوع يقفلها ---------- */
   var vbox = $("#vbox"), vboxVideo = $("#vboxVideo"), vboxCap = $("#vboxCap");
+  var lb = $("#lightbox");
+  var sheet = $("#albumsheet"), sheetGrid = $("#albumGrid"), sheetTitle = $("#albumTitle");
+  var histStack = [];
+  function overlayOpen() {
+    return (sheet && !sheet.hidden) || (lb && !lb.hidden) || (vbox && !vbox.hidden);
+  }
+  function syncLock() {
+    var on = overlayOpen();
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    document.body.style.overflow = on ? "hidden" : "";
+  }
+  function pushOverlay(kind) { histStack.push(kind); try { history.pushState({ salonOverlay: kind }, ""); } catch (e) {} }
+  /* الإغلاق من زرار أو Esc: لو الطبقة ليها حالة في التاريخ نرجع خطوة، والـ popstate هو اللي يقفل */
+  function closeOverlay(kind) {
+    if (histStack.length && histStack[histStack.length - 1] === kind) { try { history.back(); return; } catch (e) {} }
+    hideOverlay(kind);
+  }
+  function hideOverlay(kind) {
+    if (kind === "video") {
+      if (!vbox || vbox.hidden) return;
+      vbox.hidden = true;
+      try { vboxVideo.pause(); } catch (e) {}
+      vboxVideo.removeAttribute("src");
+      try { vboxVideo.load(); } catch (e) {}
+    } else if (kind === "photo") {
+      if (!lb || lb.hidden) return;
+      lb.hidden = true;
+      var li = $("img", lb); if (li) li.removeAttribute("src");
+    } else if (kind === "album") {
+      if (!sheet || sheet.hidden) return;
+      sheet.hidden = true;
+      sheetGrid.innerHTML = "";
+      sheetTitle.textContent = "";
+    }
+    syncLock();
+  }
+  window.addEventListener("popstate", function () {
+    var kind = histStack.pop();
+    if (kind) hideOverlay(kind);
+  });
+
   function openVideo(src, poster, cap) {
     if (!src || !vbox || !vboxVideo) return;
     vboxVideo.src = src;
     vboxVideo.poster = poster || "";
     if (vboxCap) vboxCap.textContent = cap || "";
+    var wasOpen = !vbox.hidden;
     vbox.hidden = false;
+    syncLock();
+    if (!wasOpen) pushOverlay("video");
     try { var pr = vboxVideo.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-  }
-  function closeVideo() {
-    if (!vbox || vbox.hidden) return;
-    vbox.hidden = true;
-    try { vboxVideo.pause(); } catch (e) {}
-    vboxVideo.removeAttribute("src");
-    try { vboxVideo.load(); } catch (e) {}
   }
   if (vbox) {
     vbox.addEventListener("click", function (e) {
-      if (e.target === vbox || e.target.closest(".lightbox__close")) closeVideo();
+      if (e.target === vbox || e.target.closest(".lightbox__close")) closeOverlay("video");
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeVideo(); });
   }
+  /* ألبوم الخانة: شيت واحد بس، ومحتواه من الخانة اللي اتفتحت بس */
+  function openAlbum(g) {
+    if (!sheet || !g) return;
+    var items = (g.more || []).filter(function (m) { return m && m.src; });
+    if (!items.length) return;
+    sheetTitle.textContent = g.cap || "";
+    sheetGrid.innerHTML = items.map(function (m) {
+      return '<figure class="gmini" data-src="' + esc2(m.src) + '" data-cap="' + esc2(m.cap || g.cap || "") + '" role="button" tabindex="0">' +
+        '<img src="' + esc2(m.src) + '" alt="' + esc2(m.cap || g.cap || "") + '" loading="lazy"></figure>';
+    }).join("");
+    var wasOpen = !sheet.hidden;
+    sheet.hidden = false;
+    sheetGrid.scrollTop = 0;
+    syncLock();
+    if (!wasOpen) pushOverlay("album");
+  }
+  function openPhoto(src, cap) {
+    if (!lb || !src) return;
+    var li = $("img", lb), lc = $(".lightbox__cap", lb);
+    li.src = src; li.alt = cap || PHOTO_MARK;
+    if (lc) lc.textContent = cap || PHOTO_MARK;
+    var wasOpen = !lb.hidden;
+    lb.hidden = false;
+    syncLock();
+    if (!wasOpen) pushOverlay("photo");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (lb && !lb.hidden) closeOverlay("photo");
+    else if (sheet && !sheet.hidden) closeOverlay("album");
+    else if (vbox && !vbox.hidden) closeOverlay("video");
+  });
 
   function inCat(x, cat) { return !cat || cat === "all" ? true : x.cat === cat; }
 
@@ -221,18 +289,7 @@
         (t.vcover ? '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' : "") +
         (inner.length ? '<span class="gcount">+' + inner.length + '</span>' : "") +
         '<figcaption><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
-      if (inner.length) {
-        html.push('<div class="galbum" id="album' + n + '" hidden>' + inner.map(function (x) {
-          if (x.kind === "video") {
-            return '<figure class="gmini gmini--video" data-vsrc="' + esc2(x.d.src) + '" data-vposter="' + esc2(x.d.poster || "") + '" data-vcap="' + esc2(x.d.cap || "") + '" role="button" tabindex="0">' +
-              '<img src="' + (x.d.poster || "") + '" alt="' + esc2(x.d.cap) + '" loading="lazy">' +
-              '<span class="gplay gplay--mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' +
-              '<figcaption aria-hidden="true"></figcaption></figure>';
-          }
-          var idx = flat.length; flat.push(x.d);
-          return '<figure class="gmini" data-i="' + idx + '"><img src="' + x.d.src + '" alt="' + PHOTO_MARK + '" loading="lazy"><figcaption aria-hidden="true"></figcaption></figure>';
-        }).join("") + "</div>");
-      }
+      /* مفيش ألبوم مدفون في الشبكة: الألبوم بيطلع شيت لوحده وقت الدوس على الخانة */
       n++;
     });
     gal.innerHTML = html.join("");
@@ -293,45 +350,40 @@
     }
   }
 
-  /* ---------- lightbox للصور ---------- */
-  var lb = $("#lightbox");
+  /* ---------- خانات الأعمال: الدوس على خانة يفتح ألبومها، والدوس على صورة يفتحها لوحدها ---------- */
   if (gal) {
     gal.addEventListener("click", function (e) {
-      var vm = e.target.closest(".gmini--video");
-      if (vm) { openVideo(vm.dataset.vsrc, vm.dataset.vposter, PHOTO_MARK); return; }
       var vt = e.target.closest(".gtile--video");
       if (vt) { openVideo(vt.dataset.vsrc, vt.dataset.vposter, PHOTO_MARK); return; }
-      if (!lb) return;
-      var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
-      var mini = e.target.closest(".gmini");
-      var t = mini || e.target.closest(".gtile"); if (!t) return;
-      if (!mini && t.dataset.album !== undefined) {
-        var box = document.getElementById("album" + t.dataset.album);
-        if (!box) return;
-        var open = box.hidden;
-        $$(".galbum").forEach(function (b) { b.hidden = true; });
-        $$(".gtile.has-more").forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.classList.remove("is-open"); });
-        if (open) {
-          box.hidden = false; t.setAttribute("aria-expanded", "true"); t.classList.add("is-open");
-          setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
-        }
-        return;
+      var t = e.target.closest(".gtile"); if (!t) return;
+      if (t.dataset.album !== undefined || t.classList.contains("has-more")) {
+        var g = (gal._flat || [])[+t.dataset.i]; if (g) openAlbum(g);
       }
-      var g = (gal._flat || [])[+t.dataset.i]; if (!g) return;
-      lbImg.src = g.src; lbImg.alt = PHOTO_MARK; lbCap.textContent = PHOTO_MARK;
-      lb.hidden = false;
     });
     gal.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
-      var t = e.target.closest(".gtile--video, .gmini--video, .has-more"); if (!t) return;
+      var t = e.target.closest(".gtile--video, .has-more"); if (!t) return;
       e.preventDefault(); t.click();
     });
-    if (lb) {
-      var lbImg0 = $("img", lb);
-      function closeLb() { lb.hidden = true; if (lbImg0) lbImg0.src = ""; }
-      lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lightbox__close")) closeLb(); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
-    }
+  }
+  if (sheet) {
+    sheet.addEventListener("click", function (e) {
+      if (e.target === sheet || e.target.closest("[data-album-close]")) { closeOverlay("album"); return; }
+      var vm = e.target.closest(".gmini--video");
+      if (vm) { openVideo(vm.dataset.vsrc, vm.dataset.vposter, PHOTO_MARK); return; }
+      var mini = e.target.closest(".gmini");
+      if (mini) openPhoto(mini.dataset.src, mini.dataset.cap);
+    });
+    sheet.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var mini = e.target.closest(".gmini"); if (!mini) return;
+      e.preventDefault(); mini.click();
+    });
+  }
+  if (lb) {
+    lb.addEventListener("click", function (e) {
+      if (e.target === lb || e.target.closest("[data-photo-close]")) closeOverlay("photo");
+    });
   }
 
   /* ---------- booking buttons ---------- */
