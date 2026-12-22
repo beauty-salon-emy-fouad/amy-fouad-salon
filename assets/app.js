@@ -235,12 +235,6 @@
       }
       n++;
     });
-    looseVideos.filter(function (v) { return inCat(v, cat); }).forEach(function (v) {
-      html.push('<figure class="gtile gtile--video reveal" data-vsrc="' + esc2(v.src) + '" data-vposter="' + esc2(v.poster || "") + '" data-vcap="' + esc2(v.cap || "") + '" role="button" tabindex="0" aria-label="فيديو: ' + esc2(v.cap) + '">' +
-        '<img src="' + (v.poster || "") + '" alt="' + esc2(v.cap) + '" loading="lazy">' +
-        '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' +
-        '<figcaption><span class="gtile__mark">' + PHOTO_MARK + '</span><span class="gtile__name">' + (v.cap || "") + "</span></figcaption></figure>");
-    });
     gal.innerHTML = html.join("");
     gal._flat = flat;
     if (!first) {
@@ -271,6 +265,32 @@
       });
     }
     renderWork("all", true);
+  }
+
+  /* ---------- videos ---------- */
+  var reels = $("#reels");
+  if (reels && S.videos) {
+    reels.innerHTML = S.videos.map(function (v) {
+      return '<figure class="reel reveal">' +
+        '<video class="reel__v" muted loop playsinline preload="none" poster="' + v.poster + '" src="' + v.src + '" aria-label="' + esc2(v.cap) + '"></video>' +
+        '<span class="reel__play" aria-hidden="true"></span>' +
+        '<figcaption>' + PHOTO_MARK + "</figcaption></figure>";
+    }).join("");
+    reels.addEventListener("click", function (e) {
+      var fig = e.target.closest(".reel"); if (!fig) return;
+      var vid = $(".reel__v", fig);
+      if (vid.paused) { $$(".reel__v").forEach(function (o) { o.pause(); }); vid.play(); fig.classList.add("is-playing"); }
+      else { vid.pause(); fig.classList.remove("is-playing"); }
+    });
+    if ("IntersectionObserver" in window) {
+      var vio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          if (en.isIntersecting && en.intersectionRatio > 0.7) { en.target.play().catch(function () {}); }
+          else { en.target.pause(); }
+        });
+      }, { threshold: [0, 0.7] });
+      $$(".reel__v").forEach(function (v) { vio.observe(v); });
+    }
   }
 
   /* ---------- lightbox للصور ---------- */

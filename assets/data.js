@@ -145,11 +145,11 @@ window.SALON = {
   /* tile: الخانة اللي الفيديو جواها (id من gallery) — سيبه فاضي وبيبقى فيديو لوحده */
   /* tile: الخانة اللي الفيديو جواها (id من gallery) — سيبه فاضي وبيبقى فيديو لوحده */
   videos: [
-    {"src": "video/v-pedicure-1.mp4", "poster": "video/p-pedicure-1.jpg", "cap": "باديكير أسود بجليتر دهبي", "cat": "nails", "tile": "videos"},
-    {"src": "video/v-pedicure-2.mp4", "poster": "video/p-pedicure-2.jpg", "cap": "باديكير كحلي برسومات", "cat": "nails", "tile": "videos"},
-    {"src": "video/v-nails.mp4", "poster": "video/p-nails.jpg", "cap": "أظافر فرنساوي", "cat": "nails", "tile": "videos"},
-    {"src": "video/v-bride.mp4", "poster": "video/p-bride.jpg", "cap": "عروسة بيوم فرحها", "cat": "makeup", "tile": "videos"},
-    {"src": "video/v-color.mp4", "poster": "video/p-color.jpg", "cap": "لون شعر أحمر", "cat": "hair", "tile": "videos"}
+    {"src": "video/v-pedicure-1.mp4", "poster": "video/p-pedicure-1.jpg", "cap": "باديكير أسود بجليتر دهبي", "cat": "nails"},
+    {"src": "video/v-pedicure-2.mp4", "poster": "video/p-pedicure-2.jpg", "cap": "باديكير كحلي برسومات", "cat": "nails"},
+    {"src": "video/v-nails.mp4", "poster": "video/p-nails.jpg", "cap": "أظافر فرنساوي", "cat": "nails"},
+    {"src": "video/v-bride.mp4", "poster": "video/p-bride.jpg", "cap": "عروسة بيوم فرحها", "cat": "makeup"},
+    {"src": "video/v-color.mp4", "poster": "video/p-color.jpg", "cap": "لون شعر أحمر", "cat": "hair"}
   ],
 
 
@@ -163,6 +163,5 @@ window.SALON = {
     {"id": "soiree", "src": "images/photo-18.jpg", "cap": "ميكب سواريه", "cat": "makeup", "more": [{"src": "images/photo-35.jpg", "cap": "ميكب ملون", "pos": "50% 22%"}, {"src": "images/photo-12.jpg", "cap": "ميكب ناعم", "pos": "50% 28%"}]},
     {"id": "pedicure", "cap": "باديكير", "cat": "nails", "soon": true},
         {"id": "lashes", "cap": "رموش", "cat": "lashes", "soon": true},
-{"id": "videos", "cap": "شوفي الشغل وهو بيتعمل", "cat": "", "src": "video/p-pedicure-1.jpg", "vcover": true}
   ]
 };

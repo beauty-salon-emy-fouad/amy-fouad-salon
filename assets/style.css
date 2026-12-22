@@ -308,14 +308,8 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .gallery{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.gallery{grid-template-columns:repeat(4,1fr)}}
 .gtile{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:3/4;background:var(--blush);cursor:zoom-in;box-shadow:0 12px 34px -26px rgba(43,25,35,.8);margin:0}
-.gtile:nth-child(1):not(.gtile--video){grid-column:span 2;aspect-ratio:16/10}
 .gtile img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .gtile:hover img{transform:scale(1.05)}
-.gtile:nth-child(1) figcaption{
-  inset:auto 0 0 0;padding:48px 16px 16px;
-  background:linear-gradient(0deg,rgba(16,10,16,.92) 0%,rgba(16,10,16,.66) 45%,rgba(16,10,16,0) 100%);
-}
-.gtile:nth-child(1) .gtile__name{font-size:18px}
 .gtile figcaption{
   position:absolute;inset:auto 0 0 0;padding:38px 14px 12px;color:#fff;letter-spacing:0;
   display:flex;flex-direction:column;align-items:flex-start;gap:3px;
@@ -333,9 +327,9 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .reel__play::after{content:"";width:0;height:0;border-left:16px solid #2b1923;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
 .reel.is-playing .reel__play{opacity:0;transform:translate(-50%,-50%) scale(.85)}
 .reel figcaption{position:absolute;inset:auto 0 0 0;padding:26px 14px 12px;font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(0deg,rgba(23,16,23,.75),transparent);letter-spacing:.3px}
+/* طلب صاحب المركز: اتنين في الصف على الموبايل بدل الشريط الأفقي */
 @media(max-width:760px){
-  .reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 2px 8px;-webkit-overflow-scrolling:touch}
-  .reel{flex:0 0 74%;scroll-snap-align:center}
+  .reels{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 
 /* ---------- booking ---------- */
