@@ -169,6 +169,8 @@
   var looseVideos = allVideos.filter(function (v) { return !v.tile || !tileIds[v.tile]; });
   var catName = {};
   (S.services || []).forEach(function (s) { catName[s.id] = s.title; });
+  /* جوه الخانة: مفيش اسم خدمة على الصور، بس ماركة المركز */
+  var PHOTO_MARK = esc2(S.shortName || "إيمي فؤاد");
 
   /* تشغيل الفيديو جوه التطبيق نفسه */
   var vbox = $("#vbox"), vboxVideo = $("#vboxVideo"), vboxCap = $("#vboxCap");
@@ -224,10 +226,10 @@
             return '<figure class="gmini gmini--video" data-vsrc="' + esc2(x.d.src) + '" data-vposter="' + esc2(x.d.poster || "") + '" data-vcap="' + esc2(x.d.cap || "") + '" role="button" tabindex="0">' +
               '<img src="' + (x.d.poster || "") + '" alt="' + esc2(x.d.cap) + '" loading="lazy">' +
               '<span class="gplay gplay--mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' +
-              '<figcaption>' + (x.d.cap || "") + "</figcaption></figure>";
+              '<figcaption aria-hidden="true"></figcaption></figure>';
           }
           var idx = flat.length; flat.push(x.d);
-          return '<figure class="gmini" data-i="' + idx + '"><img src="' + x.d.src + '" alt="' + esc2(x.d.cap) + '" loading="lazy"><figcaption>' + (x.d.cap || "") + "</figcaption></figure>";
+          return '<figure class="gmini" data-i="' + idx + '"><img src="' + x.d.src + '" alt="' + PHOTO_MARK + '" loading="lazy"><figcaption aria-hidden="true"></figcaption></figure>';
         }).join("") + "</div>");
       }
       n++;
@@ -275,9 +277,9 @@
   if (gal) {
     gal.addEventListener("click", function (e) {
       var vm = e.target.closest(".gmini--video");
-      if (vm) { openVideo(vm.dataset.vsrc, vm.dataset.vposter, vm.dataset.vcap); return; }
+      if (vm) { openVideo(vm.dataset.vsrc, vm.dataset.vposter, PHOTO_MARK); return; }
       var vt = e.target.closest(".gtile--video");
-      if (vt) { openVideo(vt.dataset.vsrc, vt.dataset.vposter, vt.dataset.vcap); return; }
+      if (vt) { openVideo(vt.dataset.vsrc, vt.dataset.vposter, PHOTO_MARK); return; }
       if (!lb) return;
       var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
       var mini = e.target.closest(".gmini");
@@ -295,7 +297,7 @@
         return;
       }
       var g = (gal._flat || [])[+t.dataset.i]; if (!g) return;
-      lbImg.src = g.src; lbImg.alt = g.cap || ""; lbCap.textContent = g.cap || "";
+      lbImg.src = g.src; lbImg.alt = PHOTO_MARK; lbCap.textContent = PHOTO_MARK;
       lb.hidden = false;
     });
     gal.addEventListener("keydown", function (e) {
