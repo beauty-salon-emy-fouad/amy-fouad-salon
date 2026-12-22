@@ -218,6 +218,7 @@
       html.push('<figure class="gtile reveal' + (inner.length ? " has-more" : "") + '" data-i="' + cover + '"' +
         (inner.length ? ' data-album="' + n + '" role="button" aria-expanded="false" tabindex="0"' : "") + delay + '>' +
         '<img src="' + t.src + '" alt="' + esc2(t.cap) + '" loading="lazy"' + (t.pos ? ' style="object-position:' + t.pos + '"' : "") + '>' +
+        (t.vcover ? '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' : "") +
         (inner.length ? '<span class="gcount">+' + inner.length + '</span>' : "") +
         '<figcaption>' + (t.cap || "") + "</figcaption></figure>");
       if (inner.length) {
