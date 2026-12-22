@@ -1,4 +1,4 @@
-var CACHE = "amy-saloon-v45";
+var CACHE = "amy-saloon-v46";
 var NET_FIRST = /(^|\/)(index\.html|edit\.html|edit-manifest\.webmanifest|assets\/(sb|edit|live|app|track)\.js|assets\/(style|fonts)\.css|assets\/data\.js)(\?|$)/;
 var ASSETS = [
   "./", "./index.html", "./assets/style.css", "./assets/fonts.css", "./assets/data.js", "./assets/sb.js", "./assets/live.js", "./assets/track.js", "./assets/app.js",
@@ -9,6 +9,8 @@ var ASSETS = [
   "./images/photo-33.jpg", "./images/photo-19.jpg", "./images/photo-25.jpg", "./images/photo-24.jpg",
   "./images/photo-13.jpg", "./images/photo-34.jpg", "./images/photo-05.jpg", "./images/photo-36.jpg",
   "./images/photo-16.jpg",
+  "./images/cover-brides.jpg", "./images/cover-nails.jpg", "./images/cover-hair.jpg", "./images/cover-soiree.jpg",
+  "./images/cover-pedicure.jpg", "./images/cover-lashes.jpg", "./images/cover-brows.jpg",
   "./images/icon-192.png", "./images/icon-512.png", "./manifest.webmanifest"
 ];
 self.addEventListener("install", function (e) {
