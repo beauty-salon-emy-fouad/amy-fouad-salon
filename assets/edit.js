@@ -15,6 +15,14 @@
     });
     return out;
   }
+  function tileOpts(cur) {
+    var out = '<option value=""' + (!cur ? " selected" : "") + '>لوحده (خانة مستقلة)</option>';
+    (S && S.gallery ? S.gallery : []).forEach(function (g) {
+      if (!g.id) return;
+      out += '<option value="' + esc(g.id) + '"' + (g.id === cur ? " selected" : "") + ">" + esc(g.cap || g.id) + "</option>";
+    });
+    return out;
+  }
   function esc(v) {
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -159,6 +167,7 @@
         '<div class="grid2">' +
         field("الوصف تحت الفيديو", v.cap, "videos." + i + ".cap") +
         '<label class="f"><span>القسم</span><select data-path="videos.' + i + '.cat">' + catOpts(v.cat) + "</select></label>" +
+        '<label class="f"><span>الفيديو ده جوا خانة إيه؟</span><select data-path="videos.' + i + '.tile">' + tileOpts(v.tile) + "</select></label>" +
         '<label class="btn big" for="vd' + i + '">تغيير الفيديو</label>' +
         '<input type="file" accept="video/*" id="vd' + i + '" data-video="' + i + '" hidden>' +
         '<div class="btns">' +

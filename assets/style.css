@@ -240,6 +240,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .pricenote{margin:22px 0 0;font-size:12.5px;color:var(--muted)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
+.gmini--video{cursor:pointer}
+.gmini{position:relative}
+.gplay--mini::before{width:34px;height:34px}
+.gplay--mini svg{width:15px;height:15px;margin-inline-start:2px}
+
 /* ---------- discounts ---------- */
 .prow__old{font-family:var(--f-body);font-weight:400;font-size:13.5px;color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;margin-inline-end:6px}
 .prow__price--offer{color:var(--rose)}
