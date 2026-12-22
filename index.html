@@ -100,6 +100,11 @@
         <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> <span id="getAppLabel">ثبّتي التطبيق</span>
       </a>
     </div>
+    <div class="hero__offer" id="heroOffer" hidden>
+      <p class="hero__offerTitle" id="heroOfferTitle"></p>
+      <ul class="hero__offerList" id="heroOfferList"></ul>
+    </div>
+
     <p class="hero__note" id="heroNote">زرار واحد: على أندرويد بينزّل التطبيق، وعلى الآيفون بيثبّت الموقع كتطبيق.</p>
 
     <p class="hero__addr">
@@ -142,16 +147,9 @@
   <div class="wrap">
     <p class="eyebrow">من أعمالنا</p>
     <h2 class="h2" id="work-title">شغل بيتكلم عن نفسه</h2>
+    <p class="lede">صور وفيديوهات من شغلنا الحقيقي. اختاري القسم اللي يهمك، ودوسي على أي فيديو يتشغل هنا على طول.</p>
+    <div class="wfilters" id="workFilters" role="tablist" aria-label="أقسام الأعمال" hidden></div>
     <div class="gallery" id="gallery"></div>
-  </div>
-</section>
-
-<section class="section section--cream" id="videos" aria-labelledby="videos-title">
-  <div class="wrap">
-    <p class="eyebrow">فيديو</p>
-    <h2 class="h2" id="videos-title">شوفي الشغل وهو بيتعمل</h2>
-    <p class="lede">مقاطع قصيرة من شغلنا الحقيقي في المركز. دوسي على أي مقطع يشغله.</p>
-    <div class="reels" id="reels"></div>
   </div>
 </section>
 
@@ -247,6 +245,12 @@
     <img alt="">
   </div>
   <p class="lightbox__cap"></p>
+</div>
+
+<div class="vbox" id="vbox" hidden>
+  <button class="lightbox__close" type="button" aria-label="إغلاق">×</button>
+  <video id="vboxVideo" controls playsinline preload="metadata" webkit-playsinline></video>
+  <p class="lightbox__cap" id="vboxCap"></p>
 </div>
 
 <script src="assets/data.js"></script>

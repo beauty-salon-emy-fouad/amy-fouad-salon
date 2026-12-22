@@ -8,6 +8,13 @@
   var ICONS = ["hair", "face", "makeup", "nails", "body", "lashes", "skin"];
   var ICON_LABEL = { hair: "شعر", face: "وش", makeup: "ميكب", nails: "أظافر", body: "جسم", lashes: "رموش", skin: "عناية" };
 
+  function catOpts(cur) {
+    var out = '<option value=""' + (!cur ? " selected" : "") + '>بدون قسم (يظهر في «الكل» بس)</option>';
+    (S && S.services ? S.services : []).forEach(function (x) {
+      out += '<option value="' + esc(x.id) + '"' + (x.id === cur ? " selected" : "") + ">" + esc(x.title) + "</option>";
+    });
+    return out;
+  }
   function esc(v) {
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -84,6 +91,18 @@
     });
     h += '<button class="btn add" type="button" data-add-service>+ قسم جديد</button></section>';
 
+    h += '<section class="box"><h2>العروض</h2>' +
+      '<p class="tip">العرض بيظهر أول حاجة في الصفحة أول ما العميلة تفتح الموقع. اكتبي اسم الخدمة والسعر، والسعر لو بيبدأ من حاجة اكتبيه "بيبدأ من 150". لو مفيش عرض سيبيه فاضي.</p>' +
+      field("عنوان العرض", S.offerTitle || "عرض", "offerTitle") +
+      (S.offers || []).map(function (o, i) {
+        return '<div class="row"><div class="grid3">' +
+          field("الخدمة", o.name, "offers." + i + ".name") +
+          field("السعر (100 أو بيبدأ من 150)", o.price || "", "offers." + i + ".price") +
+          '<button class="btn del" type="button" data-del-offer="' + i + '">حذف</button>' +
+          "</div></div>";
+      }).join("") +
+      '<button class="btn add" type="button" data-add-offer>+ سطر جديد</button></section>';
+
     h += '<section class="box"><h2>الأسعار</h2>' +
       '<p class="tip">الخصم: اكتب الرقم بس (مثال 50) واختار نوعه. بيظهر في الموقع السعر القديم مشطوب وجنبه الجديد، مع علامة خصم، وبيتحط لوحده في قسم «الخصومات» تحت. سيبي الخصم فاضي لو مفيش.</p>';
     (S.prices || []).forEach(function (r, i) {
@@ -107,11 +126,12 @@
     h += '<button class="btn add" type="button" data-add-price>+ سعر جديد</button></section>';
 
     h += '<section class="box"><h2>الصور</h2>' +
-      '<p class="tip">أي صورة تختاريها بتتقصّ بنفس مقاس الكارت، وبيتحط عليها اسم المركز جوه الصورة نفسها، وبترفع لوحدها. كل كارت ليه ألبوم: ضيف تحته صور تانية، والزائر يدوس على الكارت فيفتح له الصور. لو مسحت الغلاف، صور الألبوم بتفضل وأول واحدة بتبقى هي الغلاف.</p>';
+      '<p class="tip">أي صورة تختاريها بتتقصّ بنفس مقاس الكارت، وبيتحط عليها اسم المركز جوه الصورة نفسها، وبترفع لوحدها. اختاري «القسم» لكل صورة وكل فيديو عشان تظهر في بابها في الموقع (أظافر، شعر، ميكب...). كل كارت ليه ألبوم: ضيف تحته صور تانية، والزائر يدوس على الكارت فيفتح له الصور. لو مسحت الغلاف، صور الألبوم بتفضل وأول واحدة بتبقى هي الغلاف.</p>';
     (S.gallery || []).forEach(function (g, i) {
       h += '<div class="row photo"><img src="' + esc(g.src) + '" alt="">' +
         '<div class="grid2">' +
         field("الوصف تحت الصورة", g.cap, "gallery." + i + ".cap") +
+        '<label class="f"><span>القسم</span><select data-path="gallery.' + i + '.cat">' + catOpts(g.cat) + "</select></label>" +
         '<label class="btn big" for="ph' + i + '">تغيير الصورة</label>' +
         '<input type="file" accept="image/*" id="ph' + i + '" data-photo="' + i + '" hidden>' +
         '<div class="btns">' +
@@ -138,6 +158,7 @@
       h += '<div class="row photo"><img src="' + esc(v.poster || "") + '" alt="">' +
         '<div class="grid2">' +
         field("الوصف تحت الفيديو", v.cap, "videos." + i + ".cap") +
+        '<label class="f"><span>القسم</span><select data-path="videos.' + i + '.cat">' + catOpts(v.cat) + "</select></label>" +
         '<label class="btn big" for="vd' + i + '">تغيير الفيديو</label>' +
         '<input type="file" accept="video/*" id="vd' + i + '" data-video="' + i + '" hidden>' +
         '<div class="btns">' +
@@ -208,6 +229,8 @@
       render();
     }
     if (t.dataset.delPrice !== undefined) { S.prices.splice(+t.dataset.delPrice, 1); render(); }
+    if (t.dataset.addOffer !== undefined) { S.offers = S.offers || []; S.offers.push({ name: "", price: "" }); render(); }
+    if (t.dataset.delOffer !== undefined) { S.offers.splice(+t.dataset.delOffer, 1); render(); }
     if (t.dataset.delMore !== undefined) {
       var dm = t.dataset.delMore.split(":"), gm = S.gallery[+dm[0]];
       if (gm && gm.more) { gm.more.splice(+dm[1], 1); if (!gm.more.length) { delete gm.more; } }
@@ -250,7 +273,7 @@
       note("جاري تجهيز الصورة ورفعها…");
       bake(e.target.files[0], S.gallery.length, function (dataUrl) {
         uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-new.jpg").then(function (url) {
-          S.gallery.push({ src: url, cap: "شغلنا" });
+          S.gallery.push({ src: url, cap: "شغلنا", cat: "" });
           render();
           note("الصورة اترفعت. اضغطي «حفظ على الموقع».");
         }).catch(function (err) { note("الرفع فشل: " + err.message, true); });
@@ -368,7 +391,7 @@
       var name = "video-" + Date.now() + "." + ext.toLowerCase();
       SB.upload(file, name, file.type || "video/mp4").then(function (pub) {
         var setSrc = function (poster) {
-          if (idx === -1) S.videos.push({ src: pub, poster: poster || "", cap: "شغلنا" });
+          if (idx === -1) S.videos.push({ src: pub, poster: poster || "", cap: "شغلنا", cat: "" });
           else { S.videos[idx].src = pub; if (poster) S.videos[idx].poster = poster; }
           render();
           note("الفيديو اترفع. اضغطي «حفظ على الموقع».");

@@ -12,8 +12,8 @@ window.SALON = {
 
   /* الأرقام: الرقم اللي بيتفتح على واتساب اكتبه في wa بالكود الدولي بدون + */
   phones: [
-    { label: "010 0195 8612", wa: "201001958612" },
-    { label: "010 1255 0742", wa: "201012550742" }
+    { label: "01001958612", wa: "201001958612" },
+    { label: "01012550742", wa: "201012550742" }
   ],
 
   address: "شارع المعرض 1، من شارع ناهيا العمومي، أمام سمايل للحلويات، بولاق الدكرور، الجيزة",
@@ -125,30 +125,50 @@ window.SALON = {
     { cat: "lashes", name: "رموش وان باي وان", price: "من 200" }
   ],
 
+  /* ---------------- العرض ----------------
+     العرض بيظهر أول حاجة في الصفحة، فوق كل حاجة.
+     name: اسم الخدمة زي ما تحبي تتكتب
+     price: السعر، ولو بيبدأ من حاجة اكتبي "بيبدأ من 150"
+     سيبيه فاضي (offers: []) لو مفيش عرض. */
+  offerTitle: "عرض",
+  offers: [
+    { name: "وش وحواجب + تاتو + ماسك هديه", price: "100" },
+    { name: "باديكير رجل", price: "100" },
+    { name: "شعر", price: "بيبدأ من 150" },
+    { name: "رموش وان باي وان", price: "150" },
+    { name: "رموش قطعه", price: "100" }
+  ],
+
   /* ---------------- صور الأعمال ----------------
      حطّ صورك في فولدر images واكتب اسمها هنا */
+  /* cat: قسم الفيديو (nails / hair / makeup / face / body / lashes) */
   videos: [
-    { src: "video/v-bride.mp4", poster: "video/p-bride.jpg", cap: "عروسة بيوم فرحها" },
-    { src: "video/v-color.mp4", poster: "video/p-color.jpg", cap: "لون شعر أحمر" },
-    { src: "video/v-nails.mp4", poster: "video/p-nails.jpg", cap: "أظافر فرنساوي" }
+    { src: "video/v-pedicure-1.mp4", poster: "video/p-pedicure-1.jpg", cap: "باديكير أسود بجليتر دهبي", cat: "nails" },
+    { src: "video/v-pedicure-2.mp4", poster: "video/p-pedicure-2.jpg", cap: "باديكير كحلي برسومات", cat: "nails" },
+    { src: "video/v-nails.mp4", poster: "video/p-nails.jpg", cap: "أظافر فرنساوي", cat: "nails" },
+    { src: "video/v-bride.mp4", poster: "video/p-bride.jpg", cap: "عروسة بيوم فرحها", cat: "makeup" },
+    { src: "video/v-color.mp4", poster: "video/p-color.jpg", cap: "لون شعر أحمر", cat: "hair" }
   ],
+  /* cat: قسم الصورة (nails / hair / makeup / face / body / lashes) — سيبه فاضي وتبان في «الكل» بس */
   gallery: [
-    { src: "images/photo-17.jpg", cap: "ميكب عروسة", pos: "50% 30%" },
-    { src: "images/photo-11.jpg", cap: "ميكب عروسة محجبة", pos: "50% 26%" },
-    { src: "images/photo-22.jpg", cap: "ميكب عروسة", pos: "50% 22%" },
-    { src: "images/photo-32.jpg", cap: "عروسة يوم فرحها", pos: "50% 20%" },
-    { src: "images/photo-18.jpg", cap: "ميكب سواريه" },
-    { src: "images/photo-23.jpg", cap: "عروسة ويوم فرحها", pos: "50% 25%" },
-    { src: "images/photo-35.jpg", cap: "ميكب ملون", pos: "50% 22%" },
-    { src: "images/photo-12.jpg", cap: "ميكب ناعم", pos: "50% 28%" },
-    { src: "images/photo-33.jpg", cap: "ميكب عروسة", pos: "50% 18%" },
-    { src: "images/photo-19.jpg", cap: "لون سيلفر" },
-    { src: "images/photo-25.jpg", cap: "أظافر" },
-    { src: "images/photo-24.jpg", cap: "لون بني", pos: "50% 22%" },
-    { src: "images/photo-13.jpg", cap: "أظافر بتصميم" },
-    { src: "images/photo-34.jpg", cap: "عروسة", pos: "50% 22%" },
-    { src: "images/photo-05.jpg", cap: "كيرلي" },
-    { src: "images/photo-36.jpg", cap: "كيرلي", pos: "50% 28%" },
+    { src: "images/photo-40.jpg", cap: "أظافر جليتر أحمر", cat: "nails", pos: "50% 40%" },
+    { src: "images/photo-41.jpg", cap: "مانيكير أحمر على بلاك إيمي فؤاد", cat: "nails" },
+    { src: "images/photo-17.jpg", cap: "ميكب عروسة", cat: "makeup", pos: "50% 30%" },
+    { src: "images/photo-11.jpg", cap: "ميكب عروسة محجبة", pos: "50% 26%", cat: "makeup" },
+    { src: "images/photo-22.jpg", cap: "ميكب عروسة", pos: "50% 22%", cat: "makeup" },
+    { src: "images/photo-32.jpg", cap: "عروسة يوم فرحها", pos: "50% 20%", cat: "makeup" },
+    { src: "images/photo-18.jpg", cap: "ميكب سواريه", cat: "makeup" },
+    { src: "images/photo-23.jpg", cap: "عروسة ويوم فرحها", pos: "50% 25%", cat: "makeup" },
+    { src: "images/photo-35.jpg", cap: "ميكب ملون", pos: "50% 22%", cat: "makeup" },
+    { src: "images/photo-12.jpg", cap: "ميكب ناعم", pos: "50% 28%", cat: "makeup" },
+    { src: "images/photo-33.jpg", cap: "ميكب عروسة", pos: "50% 18%", cat: "makeup" },
+    { src: "images/photo-19.jpg", cap: "لون سيلفر", cat: "hair" },
+    { src: "images/photo-25.jpg", cap: "أظافر", cat: "nails" },
+    { src: "images/photo-24.jpg", cap: "لون بني", pos: "50% 22%", cat: "hair" },
+    { src: "images/photo-13.jpg", cap: "أظافر بتصميم", cat: "nails" },
+    { src: "images/photo-34.jpg", cap: "عروسة", pos: "50% 22%", cat: "makeup" },
+    { src: "images/photo-05.jpg", cap: "كيرلي", cat: "hair" },
+    { src: "images/photo-36.jpg", cap: "كيرلي", pos: "50% 28%", cat: "hair" },
     { src: "images/photo-16.jpg", cap: "بيوتي سنتر إيمي فؤاد" }
   ]
 };

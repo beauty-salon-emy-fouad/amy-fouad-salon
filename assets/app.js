@@ -22,6 +22,26 @@
   /* ---------- header / hero links ---------- */
   $$("[data-wa]").forEach(function (a) { a.href = waLink(); a.target = "_blank"; a.rel = "noopener"; });
 
+  function escH(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* ---------- العرض: أول حاجة العميلة بتشوفها ---------- */
+  var heroOffer = $("#heroOffer"), heroOfferList = $("#heroOfferList"), heroOfferTitle = $("#heroOfferTitle");
+  if (heroOffer && heroOfferList) {
+    var offerRows = (S.offers || []).filter(function (o) { return o && (o.name || o.price); });
+    if (offerRows.length) {
+      if (heroOfferTitle) heroOfferTitle.textContent = S.offerTitle || "عرض";
+      heroOfferList.innerHTML = offerRows.map(function (o) {
+        var p = String(o.price == null ? "" : o.price).trim();
+        if (p && !/ج/.test(p)) p += " ج.م";
+        return '<li class="hero__offerRow"><span class="hero__offerName">' + escH(o.name || "") + "</span>" +
+          (p ? '<span class="hero__offerPrice">' + escH(p) + "</span>" : "") + "</li>";
+      }).join("");
+      heroOffer.hidden = false;
+    }
+  }
+
   /* ---------- service ticker ---------- */
   var strip = $("#stripTrack");
   if (strip && S.services) {
@@ -139,64 +159,107 @@
     renderPrices(S.services[0].id);
   }
 
-  /* ---------- gallery ---------- */
-  var gal = $("#gallery");
-  var flat = [];
+  /* ---------- أعمالنا: صور وفيديوهات مقسمة بالأقسام ---------- */
+  var gal = $("#gallery"), wf = $("#workFilters");
   function esc2(t) { return String(t == null ? "" : t).replace(/"/g, "&quot;"); }
-  if (gal && S.gallery) {
-    var gi = 0;
-    gal.innerHTML = S.gallery.map(function (g, i) {
-      var more = (g.more || []).filter(function (m) { return m && m.src; });
-      var cover = flat.length; flat.push(g);
-      var html = '<figure class="gtile reveal' + (more.length ? " has-more" : "") + '" data-i="' + cover + '"' + (more.length ? ' data-album="' + i + '" role="button" aria-expanded="false" tabindex="0"' : "") + ' style="transition-delay:' + (i * 60) + 'ms">' +
-        '<img src="' + g.src + '" alt="' + esc2(g.cap) + '" loading="lazy"' + (g.pos ? ' style="object-position:' + g.pos + '"' : "") + '>' +
+  var workItems = [];
+  (S.gallery || []).forEach(function (g, i) { workItems.push({ kind: "photo", i: i, d: g, cat: g.cat || "" }); });
+  (S.videos || []).forEach(function (v, i) { workItems.push({ kind: "video", i: i, d: v, cat: v.cat || "" }); });
+  var catName = {};
+  (S.services || []).forEach(function (s) { catName[s.id] = s.title; });
+
+  /* تشغيل الفيديو جوه التطبيق نفسه */
+  var vbox = $("#vbox"), vboxVideo = $("#vboxVideo"), vboxCap = $("#vboxCap");
+  function openVideo(i) {
+    var v = (S.videos || [])[i];
+    if (!v || !vbox || !vboxVideo) return;
+    vboxVideo.src = v.src;
+    vboxVideo.poster = v.poster || "";
+    if (vboxCap) vboxCap.textContent = v.cap || "";
+    vbox.hidden = false;
+    try { var pr = vboxVideo.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  }
+  function closeVideo() {
+    if (!vbox || vbox.hidden) return;
+    vbox.hidden = true;
+    try { vboxVideo.pause(); } catch (e) {}
+    vboxVideo.removeAttribute("src");
+    try { vboxVideo.load(); } catch (e) {}
+  }
+  if (vbox) {
+    vbox.addEventListener("click", function (e) {
+      if (e.target === vbox || e.target.closest(".lightbox__close")) closeVideo();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeVideo(); });
+  }
+
+  function renderWork(cat, first) {
+    if (!gal) return;
+    var rows = workItems.filter(function (x) { return !cat || cat === "all" ? true : x.cat === cat; });
+    var flat = [];
+    gal.innerHTML = rows.map(function (x, n) {
+      var d = x.d, delay = ' style="transition-delay:' + (n * 50) + 'ms"';
+      if (x.kind === "video") {
+        return '<figure class="gtile gtile--video reveal" data-v="' + x.i + '" role="button" tabindex="0" aria-label="فيديو: ' + esc2(d.cap) + '"' + delay + '>' +
+          '<img src="' + d.poster + '" alt="' + esc2(d.cap) + '" loading="lazy">' +
+          '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' +
+          '<figcaption>' + (d.cap || "") + "</figcaption></figure>";
+      }
+      var more = (d.more || []).filter(function (m) { return m && m.src; });
+      var cover = flat.length; flat.push(d);
+      var html = '<figure class="gtile reveal' + (more.length ? " has-more" : "") + '" data-i="' + cover + '"' + (more.length ? ' data-album="' + x.i + '" role="button" aria-expanded="false" tabindex="0"' : "") + delay + '>' +
+        '<img src="' + d.src + '" alt="' + esc2(d.cap) + '" loading="lazy"' + (d.pos ? ' style="object-position:' + d.pos + '"' : "") + '>' +
         (more.length ? '<span class="gcount">+' + more.length + ' صور</span>' : "") +
-        '<figcaption>' + (g.cap || "") + "</figcaption></figure>";
+        '<figcaption>' + (d.cap || "") + "</figcaption></figure>";
       if (more.length) {
-        html += '<div class="galbum" id="album' + i + '" hidden>' + more.map(function (m) {
+        html += '<div class="galbum" id="album' + x.i + '" hidden>' + more.map(function (m) {
           var idx = flat.length; flat.push(m);
           return '<figure class="gmini" data-i="' + idx + '"><img src="' + m.src + '" alt="' + esc2(m.cap) + '" loading="lazy"><figcaption>' + (m.cap || "") + "</figcaption></figure>";
         }).join("") + "</div>";
       }
       return html;
     }).join("");
-  }
-
-  /* ---------- videos ---------- */
-  var reels = $("#reels");
-  if (reels && S.videos) {
-    reels.innerHTML = S.videos.map(function (v) {
-      return '<figure class="reel reveal">' +
-        '<video class="reel__v" muted loop playsinline preload="none" poster="' + v.poster + '" src="' + v.src + '" aria-label="' + (v.cap || "") + '"></video>' +
-        '<span class="reel__play" aria-hidden="true"></span>' +
-        (v.cap ? '<figcaption>' + v.cap + "</figcaption>" : "") + "</figure>";
-    }).join("");
-    reels.addEventListener("click", function (e) {
-      var fig = e.target.closest(".reel"); if (!fig) return;
-      var vid = $(".reel__v", fig);
-      if (vid.paused) { $$(".reel__v").forEach(function (o) { o.pause(); }); vid.play(); fig.classList.add("is-playing"); }
-      else { vid.pause(); fig.classList.remove("is-playing"); }
-    });
-    if ("IntersectionObserver" in window) {
-      var vio = new IntersectionObserver(function (es) {
-        es.forEach(function (en) {
-          if (en.isIntersecting && en.intersectionRatio > 0.7) { en.target.play().catch(function () {}); }
-          else { en.target.pause(); }
-        });
-      }, { threshold: [0, 0.7] });
-      $$(".reel__v").forEach(function (v) { vio.observe(v); });
+    gal._flat = flat;
+    if (!first) {
+      $$(".gtile", gal).forEach(function (t) {
+        if (window.__salonIO) { window.__salonIO.observe(t); } else { t.classList.add("is-in"); }
+      });
     }
   }
 
-  /* ---------- lightbox ---------- */
+  if (gal && workItems.length) {
+    var cats = [];
+    (S.services || []).forEach(function (s) {
+      if (workItems.some(function (x) { return x.cat === s.id; })) cats.push(s.id);
+    });
+    if (wf && cats.length > 1) {
+      wf.innerHTML = '<button class="wtab" type="button" role="tab" data-wcat="all" aria-selected="true">الكل</button>' +
+        cats.map(function (c) {
+          return '<button class="wtab" type="button" role="tab" data-wcat="' + c + '" aria-selected="false">' + (catName[c] || c) + "</button>";
+        }).join("");
+      wf.hidden = false;
+      wf.addEventListener("click", function (e) {
+        var b = e.target.closest(".wtab"); if (!b) return;
+        $$(".wtab", wf).forEach(function (t) { t.setAttribute("aria-selected", String(t === b)); });
+        renderWork(b.dataset.wcat);
+      });
+    }
+    renderWork("all", true);
+  }
+
+  /* ---------- lightbox للصور ---------- */
   var lb = $("#lightbox");
-  if (lb && gal) {
-    var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
+  if (gal) {
     gal.addEventListener("click", function (e) {
+      var vt = e.target.closest(".gtile--video");
+      if (vt) { openVideo(+vt.dataset.v); return; }
+      if (!lb) return;
+      var lbImg = $("img", lb), lbCap = $(".lightbox__cap", lb);
       var mini = e.target.closest(".gmini");
       var t = mini || e.target.closest(".gtile"); if (!t) return;
       if (!mini && t.dataset.album !== undefined) {
         var box = document.getElementById("album" + t.dataset.album);
+        if (!box) return;
         var open = box.hidden;
         $$(".galbum").forEach(function (b) { b.hidden = true; });
         $$(".gtile.has-more").forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.classList.remove("is-open"); });
@@ -206,16 +269,21 @@
         }
         return;
       }
-      var g = flat[+t.dataset.i];
+      var g = (gal._flat || [])[+t.dataset.i]; if (!g) return;
       lbImg.src = g.src; lbImg.alt = g.cap || ""; lbCap.textContent = g.cap || "";
       lb.hidden = false;
     });
     gal.addEventListener("keydown", function (e) {
-      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("has-more")) { e.preventDefault(); e.target.click(); }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var t = e.target.closest(".gtile--video, .has-more"); if (!t) return;
+      e.preventDefault(); t.click();
     });
-    function closeLb() { lb.hidden = true; lbImg.src = ""; }
-    lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lightbox__close")) closeLb(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+    if (lb) {
+      var lbImg0 = $("img", lb);
+      function closeLb() { lb.hidden = true; if (lbImg0) lbImg0.src = ""; }
+      lb.addEventListener("click", function (e) { if (e.target === lb || e.target.closest(".lightbox__close")) closeLb(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+    }
   }
 
   /* ---------- booking buttons ---------- */
@@ -305,6 +373,7 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    window.__salonIO = io;
     $$(".reveal").forEach(function (el) { io.observe(el); });
   } else {
     $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
