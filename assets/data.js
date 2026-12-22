@@ -159,8 +159,8 @@ window.SALON = {
   gallery: [
     {"id": "brides", "src": "images/photo-17.jpg", "cap": "ميكب عروسه", "cat": "makeup", "pos": "50% 30%", "more": [{"src": "images/photo-11.jpg", "cap": "ميكب عروسة محجبة", "pos": "50% 26%"}, {"src": "images/photo-22.jpg", "cap": "ميكب عروسة", "pos": "50% 22%"}, {"src": "images/photo-32.jpg", "cap": "عروسة يوم فرحها", "pos": "50% 20%"}, {"src": "images/photo-23.jpg", "cap": "عروسة ويوم فرحها", "pos": "50% 25%"}, {"src": "images/photo-33.jpg", "cap": "ميكب عروسة", "pos": "50% 18%"}, {"src": "images/photo-34.jpg", "cap": "عروسة", "pos": "50% 22%"}]},
     {"id": "nails", "src": "images/photo-40.jpg", "cap": "أظافر", "cat": "nails", "pos": "50% 40%", "more": [{"src": "images/photo-41.jpg", "cap": "مانيكير أحمر على بلاك إيمي فؤاد"}, {"src": "images/photo-25.jpg", "cap": "أظافر"}, {"src": "images/photo-13.jpg", "cap": "أظافر بتصميم"}, {"src": "images/photo-16.jpg", "cap": "بيوتي سنتر إيمي فؤاد"}]},
-    {"id": "hair", "src": "images/photo-19.jpg", "cap": "شعر", "cat": "hair", "more": [{"src": "images/photo-24.jpg", "cap": "لون بني", "pos": "50% 22%"}, {"src": "images/photo-05.jpg", "cap": "كيرلي"}, {"src": "images/photo-36.jpg", "cap": "كيرلي", "pos": "50% 28%"}]},
-    {"id": "soiree", "src": "images/photo-18.jpg", "cap": "ميكب سواريه", "cat": "makeup", "more": [{"src": "images/photo-35.jpg", "cap": "ميكب ملون", "pos": "50% 22%"}, {"src": "images/photo-12.jpg", "cap": "ميكب ناعم", "pos": "50% 28%"}]},
+    {"id": "hair", "src": "images/photo-19c.jpg", "cap": "شعر", "cat": "hair", "pos": "74% 26%", "more": [{"src": "images/photo-24.jpg", "cap": "لون بني", "pos": "50% 22%"}, {"src": "images/photo-05.jpg", "cap": "كيرلي"}, {"src": "images/photo-36.jpg", "cap": "كيرلي", "pos": "50% 28%"}]},
+    {"id": "soiree", "src": "images/photo-18c.jpg", "cap": "ميكب سواريه", "cat": "makeup", "pos": "50% 30%", "more": [{"src": "images/photo-35.jpg", "cap": "ميكب ملون", "pos": "50% 22%"}, {"src": "images/photo-12.jpg", "cap": "ميكب ناعم", "pos": "50% 28%"}]},
     {"id": "pedicure", "cap": "باديكير", "cat": "nails", "soon": true},
         {"id": "lashes", "cap": "رموش", "cat": "lashes", "soon": true},
   ]
