@@ -212,6 +212,7 @@
       bake(t.files[0], idx, function (dataUrl) {
         uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-" + idx + ".jpg").then(function (url) {
           S.gallery[idx].src = url;
+          S.gallery[idx].soon = false;
           render();
           note("الصورة اترفعت. اضغطي «حفظ على الموقع» عشان تظهر للناس.");
         }).catch(function (err) { note("الصورة اتجهزت بس الرفع فشل: " + err.message, true); });
@@ -270,8 +271,9 @@
       note("جاري تجهيز الصورة ورفعها…");
       bake(e.target.files[0], 1, function (dataUrl) {
         uploadDataUrl(dataUrl, "gallery-" + Date.now() + "-album" + gi + ".jpg").then(function (url) {
-          var g = S.gallery[gi]; g.more = g.more || [];
-          g.more.push({ src: url, cap: g.cap || "" });
+          var g = S.gallery[gi];
+          if (g.soon && !g.src) { g.src = url; g.soon = false; }
+          else { g.more = g.more || []; g.more.push({ src: url, cap: g.cap || "" }); }
           render();
           note("الصورة اتضافت للألبوم. اضغط «حفظ على الموقع» عشان تظهر للناس.");
         }).catch(function (err) { note("الرفع فشل: " + err.message, true); });

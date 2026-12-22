@@ -283,6 +283,13 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .wtab{padding:8px 17px;border-radius:999px;font-size:13.5px;font-weight:600;color:#6b4a3b;background:#fff;
   border:1px solid rgba(43,32,39,.12);transition:all .2s ease}
 .wtab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 10px 24px -16px rgba(0,0,0,.8)}
+.gtile.gtile--soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:default;
+  background:linear-gradient(160deg,#2a1d27,#1a121a 60%,#241a22);border:1px solid rgba(199,154,107,.35)}
+.gtile.gtile--soon .soon__ico{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:var(--gold-lt);
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.14),rgba(255,255,255,.03));
+  box-shadow:inset 0 0 0 1px rgba(238,211,179,.45)}
+.gtile.gtile--soon .soon__ico svg{width:26px;height:26px;stroke:currentColor;fill:none}
+.gtile.gtile--soon .soon__txt{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.8)}
 .gtile--video{cursor:pointer}
 .gtile--video img{transition:transform .6s ease}
 .gtile--video:hover img{transform:scale(1.05)}

@@ -205,6 +205,14 @@
       allVideos.forEach(function (v) { if (v.tile === t.id && inCat(v, cat)) inner.push({ kind: "video", d: v }); });
       var cover = flat.length; flat.push(t);
       var delay = ' style="transition-delay:' + (n * 50) + 'ms"';
+      if (t.soon && !inner.length) {
+        html.push('<figure class="gtile gtile--soon reveal" aria-label="' + esc2(t.cap) + ' - الشغل جاي قريب"' + delay + '>' +
+          '<span class="soon__ico" aria-hidden="true"><svg><use href="#i-lashes"/></svg></span>' +
+          '<span class="soon__txt">الشغل جاي قريب</span>' +
+          '<figcaption>' + (t.cap || "") + "</figcaption></figure>");
+        n++;
+        return;
+      }
       html.push('<figure class="gtile reveal' + (inner.length ? " has-more" : "") + '" data-i="' + cover + '"' +
         (inner.length ? ' data-album="' + n + '" role="button" aria-expanded="false" tabindex="0"' : "") + delay + '>' +
         '<img src="' + t.src + '" alt="' + esc2(t.cap) + '" loading="lazy"' + (t.pos ? ' style="object-position:' + t.pos + '"' : "") + '>' +
@@ -242,7 +250,10 @@
   if (gal && (tiles.length || looseVideos.length)) {
     var cats = [];
     (S.services || []).forEach(function (s) {
-      if (tiles.some(function (t) { return t.cat === s.id; }) || looseVideos.some(function (v) { return v.cat === s.id; })) cats.push(s.id);
+      var hasWork = tiles.some(function (t) { return t.cat === s.id && !t.soon; }) ||
+        looseVideos.some(function (v) { return v.cat === s.id; }) ||
+        allVideos.some(function (v) { return v.cat === s.id; });
+      if (hasWork) cats.push(s.id);
     });
     if (wf && cats.length > 1) {
       wf.innerHTML = '<button class="wtab" type="button" role="tab" data-wcat="all" aria-selected="true">الكل</button>' +

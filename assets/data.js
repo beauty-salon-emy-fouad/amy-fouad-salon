@@ -159,5 +159,6 @@ window.SALON = {
     {"id": "hair", "src": "images/photo-19.jpg", "cap": "شعر", "cat": "hair", "more": [{"src": "images/photo-24.jpg", "cap": "لون بني", "pos": "50% 22%"}, {"src": "images/photo-05.jpg", "cap": "كيرلي"}, {"src": "images/photo-36.jpg", "cap": "كيرلي", "pos": "50% 28%"}]},
     {"id": "soiree", "src": "images/photo-18.jpg", "cap": "ميكب سواريه", "cat": "makeup", "more": [{"src": "images/photo-35.jpg", "cap": "ميكب ملون", "pos": "50% 22%"}, {"src": "images/photo-12.jpg", "cap": "ميكب ناعم", "pos": "50% 28%"}]},
     {"id": "pedicure", "src": "video/p-pedicure-1.jpg", "cap": "باديكير", "cat": "nails"}
-  ]
+,
+    {"id": "lashes", "cap": "رموش", "cat": "lashes", "soon": true}  ]
 };
