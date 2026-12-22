@@ -211,7 +211,7 @@
         html.push('<figure class="gtile gtile--soon reveal" aria-label="' + esc2(t.cap) + ' - الشغل جاي قريب"' + delay + '>' +
           '<span class="soon__ico" aria-hidden="true"><svg><use href="#i-lashes"/></svg></span>' +
           '<span class="soon__txt">الشغل جاي قريب</span>' +
-          '<figcaption><span class="gtile__mark">' + PHOTO_MARK + '</span><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
+          '<figcaption><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
         n++;
         return;
       }
@@ -220,8 +220,7 @@
         '<img src="' + t.src + '" alt="' + esc2(t.cap) + '" loading="lazy"' + (t.pos ? ' style="object-position:' + t.pos + '"' : "") + '>' +
         (t.vcover ? '<span class="gplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>' : "") +
         (inner.length ? '<span class="gcount">+' + inner.length + '</span>' : "") +
-        '<figcaption>' + (t.mark ? "" : '<span class="gtile__mark">' + PHOTO_MARK + "</span>") +
-          '<span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
+        '<figcaption><span class="gtile__name">' + (t.cap || "") + "</span></figcaption></figure>");
       if (inner.length) {
         html.push('<div class="galbum" id="album' + n + '" hidden>' + inner.map(function (x) {
           if (x.kind === "video") {
