@@ -303,7 +303,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .gplay::before{content:"";position:absolute;width:58px;height:58px;border-radius:50%;
   background:rgba(23,16,23,.42);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(2px)}
 .gplay svg{position:relative;width:24px;height:24px;fill:#fff;margin-inline-start:3px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.7))}
-.vbox{position:fixed;inset:0;z-index:110;display:grid;place-items:center;align-content:center;gap:12px;padding:18px;
+.vbox{position:fixed;inset:0;z-index:130;display:grid;place-items:center;align-content:center;gap:12px;padding:18px;
   background:rgba(14,10,14,.93);backdrop-filter:blur(6px)}
 .vbox[hidden]{display:none}
 .vbox video{display:block;max-width:min(94vw,460px);max-height:78vh;border-radius:16px;background:#000;
@@ -397,7 +397,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 @media(min-width:900px){.tabbar{display:none}body{padding-bottom:0}}
 
 /* ---------- lightbox ---------- */
-.lightbox{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;
+.lightbox{position:fixed;inset:0;z-index:130;display:grid;place-items:center;align-content:center;gap:14px;padding:24px;
   background:rgba(15,10,14,.9);backdrop-filter:blur(6px)}
 .lightbox[hidden]{display:none}
 .lightbox__fig{position:relative;display:inline-block;max-width:min(92vw,760px)}
