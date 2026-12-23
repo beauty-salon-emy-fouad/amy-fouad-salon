@@ -27,6 +27,36 @@
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  /* كل سطر في قائمة الأسعار له معرّف ثابت، عشان الباكدج يفضل مربوط بالخدمة لو اتغيّر اسمها */
+  function ensureIds(data) {
+    (data && data.prices ? data.prices : []).forEach(function (r, i) {
+      if (!r.id) { r.id = "p" + Date.now().toString(36) + "-" + i; }
+    });
+  }
+  /* قائمة اختيار الخدمات اللي جوه العرض، مقسّمة على أقسام قائمة الأسعار */
+  function packList(oi, picked) {
+    var rows = (S && S.prices) ? S.prices : [];
+    if (!rows.length) { return '<p class="tip">لسه مفيش خدمات في قائمة الأسعار.</p>'; }
+    picked = picked || [];
+    var groups = [];
+    (S.services || []).forEach(function (sv) {
+      var mine = rows.filter(function (r) { return r.cat === sv.id; });
+      if (mine.length) { groups.push({ title: sv.title, rows: mine }); }
+    });
+    var known = {};
+    (S.services || []).forEach(function (sv) { known[sv.id] = true; });
+    var other = rows.filter(function (r) { return !known[r.cat]; });
+    if (other.length) { groups.push({ title: "من غير قسم", rows: other }); }
+    return groups.map(function (g) {
+      return '<div class="packpick__g"><p class="packpick__gt">' + esc(g.title) + "</p><div class=\"chks\">" +
+        g.rows.map(function (r) {
+          var on = r.id && picked.indexOf(r.id) >= 0;
+          return '<label class="chk"><input type="checkbox" data-pack="' + oi + '" data-pack-id="' + esc(r.id) + '"' +
+            (on ? " checked" : "") + "><span>" + esc(r.name || "خدمة بدون اسم") +
+            (r.price ? " <small>" + esc(r.price) + "</small>" : "") + "</span></label>";
+        }).join("") + "</div></div>";
+    }).join("");
+  }
   function setPath(obj, path, value) {
     var parts = path.split("."), cur = obj;
     for (var i = 0; i < parts.length - 1; i++) { cur = cur[parts[i]]; }
@@ -100,16 +130,24 @@
     h += '<button class="btn add" type="button" data-add-service>+ قسم جديد</button></section>';
 
     h += '<section class="box"><h2>العروض</h2>' +
-      '<p class="tip">العرض بيظهر أول حاجة في الصفحة أول ما العميلة تفتح الموقع. اكتبي اسم الخدمة والسعر، والسعر لو بيبدأ من حاجة اكتبيه "بيبدأ من 150". لو مفيش عرض سيبيه فاضي.</p>' +
+      '<p class="tip">العروض بتظهر جوه قسم الأسعار، فوق قائمة الأسعار. لو العرض فيه أكتر من خدمة مع بعض بسعر واحد (مثلاً وش + باديكير)، علّمي على الخدمات اللي جواه من «الخدمات اللي جواها»، والعرض بيظهر كارت: الاسم، والخدمات اللي جواه، والسعر، وزرار حجز على واتساب. لو مكتبتيش خدمات، السطر بيفضل زي ما هو. السعر لو بيبدأ من حاجة اكتبيه «بيبدأ من 150».</p>' +
       field("عنوان العرض", S.offerTitle || "عرض", "offerTitle") +
       (S.offers || []).map(function (o, i) {
         return '<div class="row"><div class="grid3">' +
-          field("الخدمة", o.name, "offers." + i + ".name") +
+          field("اسم العرض", o.name, "offers." + i + ".name") +
           field("السعر (100 أو بيبدأ من 150)", o.price || "", "offers." + i + ".price") +
           '<button class="btn del" type="button" data-del-offer="' + i + '">حذف</button>' +
-          "</div></div>";
+          "</div>" +
+          '<div style="margin-top:8px">' +
+            field("السعر القديم قبل الخصم (اختياري — بيظهر مشطوب: كان ٢٥٠)", o.oldPrice || "", "offers." + i + ".oldPrice", "ltr") +
+          "</div>" +
+          '<details class="packpick"' + ((o.items || []).length ? " open" : "") + '>' +
+            '<summary class="packpick__t">الخدمات اللي جواها · ' +
+            ((o.items || []).length ? ((o.items || []).length + " محددة") : "مفيش") + "</summary>" +
+            packList(i, o.items) + "</details>" +
+          "</div>";
       }).join("") +
-      '<button class="btn add" type="button" data-add-offer>+ سطر جديد</button></section>';
+      '<button class="btn add" type="button" data-add-offer>+ عرض جديد</button></section>';
 
     h += '<section class="box"><h2>الأسعار</h2>' +
       '<p class="tip">الخصم: اكتب الرقم بس (مثال 50) واختار نوعه. بيظهر في الموقع السعر القديم مشطوب وجنبه الجديد، مع علامة خصم، وبيتحط لوحده في قسم «الخصومات» تحت. سيبي الخصم فاضي لو مفيش.</p>';
@@ -195,6 +233,15 @@
   /* ---------------- الإدخال ---------------- */
   root.addEventListener("input", function (e) {
     var t = e.target;
+    if (t.dataset && t.dataset.pack !== undefined) {
+      var oi = +t.dataset.pack, off = (S.offers || [])[oi];
+      if (!off || !t.dataset.packId) return;
+      off.items = off.items || [];
+      var k = off.items.indexOf(t.dataset.packId);
+      if (t.checked && k < 0) { off.items.push(t.dataset.packId); }
+      if (!t.checked && k >= 0) { off.items.splice(k, 1); }
+      return;
+    }
     if (!t.dataset || !t.dataset.path) return;
     var v = t.value;
     if (/\.items$/.test(t.dataset.path)) {
@@ -238,8 +285,19 @@
       S.prices.push({ cat: (S.services[0] || {}).id || "hair", name: "", price: "", offer: "", offerType: "egp", note: "" });
       render();
     }
-    if (t.dataset.delPrice !== undefined) { S.prices.splice(+t.dataset.delPrice, 1); render(); }
-    if (t.dataset.addOffer !== undefined) { S.offers = S.offers || []; S.offers.push({ name: "", price: "" }); render(); }
+    if (t.dataset.delPrice !== undefined) {
+      var gone = S.prices[+t.dataset.delPrice];
+      S.prices.splice(+t.dataset.delPrice, 1);
+      if (gone && gone.id) {
+        (S.offers || []).forEach(function (o) {
+          if (!o.items) return;
+          var j = o.items.indexOf(gone.id);
+          if (j >= 0) { o.items.splice(j, 1); }
+        });
+      }
+      render();
+    }
+    if (t.dataset.addOffer !== undefined) { S.offers = S.offers || []; S.offers.push({ name: "", price: "", oldPrice: "", items: [] }); render(); }
     if (t.dataset.delOffer !== undefined) { S.offers.splice(+t.dataset.delOffer, 1); render(); }
     if (t.dataset.delMore !== undefined) {
       var dm = t.dataset.delMore.split(":"), gm = S.gallery[+dm[0]];
@@ -483,6 +541,7 @@
     $("#panelView").classList.remove("hidden");
   }
   function start() {
+    ensureIds(S);
     var u = SB.user();
     var r = $("#who");
     var dn = u && u.user_metadata && u.user_metadata.display_name;

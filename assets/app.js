@@ -27,14 +27,40 @@
   }
 
   /* ---------- العرض: جوه قسم الأسعار ---------- */
+  /* كل سطر عرض ليه اسم وسعر. لو السطر محدَّد جواه خدمات (items)، بيتعرض كارت باكدج:
+     الاسم، الخدمات اللي جواه، سعر واحد، وزرار واتساب بيسمّي الباكدج.
+     لو مفيش خدمات محدَّدة، السطر بيفضل سطر عادي زي الأول بالظبط. */
   var heroOffer = $("#heroOffer"), heroOfferList = $("#heroOfferList"), heroOfferTitle = $("#heroOfferTitle");
   if (heroOffer && heroOfferList) {
+    var priceById = {};
+    (S.prices || []).forEach(function (r) { if (r && r.id) { priceById[r.id] = r; } });
+    var money = function (v) {
+      var p = String(v == null ? "" : v).trim();
+      if (p && !/ج/.test(p)) { p += " ج.م"; }
+      return p;
+    };
     var offerRows = (S.offers || []).filter(function (o) { return o && (o.name || o.price); });
     if (offerRows.length) {
       if (heroOfferTitle) heroOfferTitle.textContent = S.offerTitle || "عرض";
       heroOfferList.innerHTML = offerRows.map(function (o) {
-        var p = String(o.price == null ? "" : o.price).trim();
-        if (p && !/ج/.test(p)) p += " ج.م";
+        var p = money(o.price);
+        var inside = (o.items || []).map(function (id) { return priceById[id]; })
+          .filter(function (r) { return r && r.name; });
+        if (inside.length) {
+          var names = inside.map(function (r) { return r.name; }).join(" + ");
+          var waText = "السلام عليكم، عايزة أحجز عرض " + (o.name || "") +
+            " (بيشمل " + names + ") في بيوتي سنتر إيمي فؤاد";
+          var was = money(o.oldPrice);
+          return '<li class="offerbox__row offerbox__row--pack"><div class="pack">' +
+            '<p class="pack__name">' + escH(o.name || "") + "</p>" +
+            '<p class="pack__items">بيشمل: ' + escH(names) + "</p>" +
+            '<div class="pack__foot"><span class="pack__price">' +
+            (was ? '<s class="pack__old">كان ' + escH(was) + "</s> " : "") +
+            "<b>" + escH(p) + "</b></span>" +
+            '<a class="btn btn--gold btn--sm pack__book" href="' + waLink(undefined, waText) +
+            '" target="_blank" rel="noopener">احجزي العرض</a>' +
+            "</div></div></li>";
+        }
         return '<li class="offerbox__row"><span class="offerbox__name">' + escH(o.name || "") + "</span>" +
           (p ? '<span class="offerbox__price">' + escH(p) + "</span>" : "") + "</li>";
       }).join("");

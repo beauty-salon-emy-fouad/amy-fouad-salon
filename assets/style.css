@@ -154,6 +154,15 @@ svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-l
 .offerbox__row:last-child{border-bottom:0}
 .offerbox__name{font-size:14.5px;line-height:1.5;color:#2a1a12}
 .offerbox__price{font-family:var(--f-head);font-weight:700;font-size:16px;color:#a9774e;white-space:nowrap}
+.offerbox__row--pack{display:block;padding:12px 0}
+.pack{display:grid;gap:6px;padding:13px 14px;border-radius:15px;background:linear-gradient(160deg,#fffdfb,#fdf3ea);border:1px solid rgba(169,119,78,.2);box-shadow:0 14px 28px -26px rgba(90,60,40,.7)}
+.pack__name{margin:0;font-family:var(--f-head);font-weight:700;font-size:15.5px;line-height:1.5;color:#2a1a12}
+.pack__items{margin:0;font-size:12.5px;line-height:1.75;color:#7d6a62}
+.pack__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:2px}
+.pack__price{font-family:var(--f-head);font-weight:700;font-size:16.5px;color:#a9774e;white-space:nowrap}
+.pack__price b{font-weight:700}
+.pack__old{font-size:13px;font-weight:400;color:#9c8a80;margin-inline-end:6px}
+.pack__book{flex:0 0 auto}
 @media(min-width:900px){.offerbox{max-width:560px}}
 .hero__addr{display:inline-flex;align-items:center;gap:8px;margin:26px 0 0;font-size:13px;color:rgba(255,255,255,.62)}
 .hero__addr .ico{width:16px;height:16px;color:var(--gold)}
