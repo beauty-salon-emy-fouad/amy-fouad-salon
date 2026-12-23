@@ -109,12 +109,43 @@
       badge: isPct ? ("خصم " + val + "٪") : ("خصم " + val + " ج.م")
     };
   }
+  /* ---------- الخصم من العرض النازل على نفس الخدمة ---------- */
+  /* الربط صريح بالاسم: كل سطر عرض مربوط بخدمة واحدة في قائمة الأسعار، مفيش تخمين ولا متوسط */
+  var OFFER_ROWS = [
+    { off: "باديكير رجل", cat: "nails", name: "باديكير قدم" },
+    { off: "رموش وان باي وان", cat: "lashes", name: "رموش وان باي وان" }
+  ];
+  function normAr(t) {
+    return String(t == null ? "" : t)
+      .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[\u064B-\u0652\u0640]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function offerLine(name) {
+    var key = normAr(name), hit = null;
+    (S.offers || []).forEach(function (o) { if (!hit && o && normAr(o.name) === key) hit = o; });
+    return hit;
+  }
+  function mappedOffer(r) {
+    if (!r) return null;
+    var map = null;
+    OFFER_ROWS.forEach(function (m) { if (!map && m.cat === r.cat && normAr(m.name) === normAr(r.name)) map = m; });
+    if (!map) return null;
+    var line = offerLine(map.off);
+    if (!line) return null;
+    var newNum = parseFloat(String(line.price == null ? "" : line.price).replace(/[^\d.]/g, ""));
+    var m2 = /^\s*(من\s+)?\s*([\d.]+)\s*$/.exec(String(r.price || ""));
+    if (!(newNum > 0) || !m2) return null;
+    var oldNum = parseFloat(m2[2]);
+    var diff = Math.round(oldNum - newNum);
+    if (!(diff > 0)) return null;
+    return { oldTxt: String(r.price).trim(), newTxt: String(newNum), badge: "خصم " + diff + " ج.م" };
+  }
   var tabs = $("#priceTabs"), list = $("#priceList");
   function renderPrices(cat) {
     if (!list) return;
     var rows = (S.prices || []).filter(function (r) { return r.cat === cat; });
     list.innerHTML = rows.map(function (r, i) {
-      var off = offerInfo(r);
+      var off = offerInfo(r) || mappedOffer(r);
       return '<li class="prow" style="animation-delay:' + (i * 45) + 'ms">' +
         '<span class="prow__name">' + r.name +
           (off ? ' <span class="otag"><svg aria-hidden="true"><use href="#i-tag"/></svg>' + off.badge + "</span>" : "") +

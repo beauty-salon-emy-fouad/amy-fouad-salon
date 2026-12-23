@@ -1,4 +1,4 @@
-var CACHE = "amy-saloon-v47";
+var CACHE = "amy-saloon-v48";
 var NET_FIRST = /(^|\/)(index\.html|edit\.html|edit-manifest\.webmanifest|assets\/(sb|edit|live|app|track)\.js|assets\/(style|fonts)\.css|assets\/data\.js)(\?|$)/;
 var ASSETS = [
   "./", "./index.html", "./assets/style.css", "./assets/fonts.css", "./assets/data.js", "./assets/sb.js", "./assets/live.js", "./assets/track.js", "./assets/app.js",
